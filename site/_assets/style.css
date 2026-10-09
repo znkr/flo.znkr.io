@@ -39,6 +39,8 @@
     --column-inset: max(var(--column-gutter), calc((100% - var(--column-width)) / 2 + var(--column-gutter)));
 
     --toc-bar-height: 2.75rem;
+    /* The width of the disclosure triangle before the unpinned label. */
+    --toc-marker-width: 0.9rem;
 
     /* The shadow of something floating over the text, falling down or up. */
     --shadow-down:
@@ -288,6 +290,8 @@ main {
 
         .date {
             display: block;
+            font-size: 0.9rem;
+            color: var(--color-text-soft);
         }
 
         p {
@@ -446,11 +450,19 @@ main {
     }
 }
 
-/* Before the bar pins, its label is a line of the article header, centered
-   and set like the dates. */
+/* Before the bar pins, the label is a disclosure, marked like a closed
+   <details>: the triangle before the word, pointing right. The expanded list
+   is indented by the triangle's width, so it starts under the word. */
 .toc-bar:not(.pinned) .toc-current {
-    justify-content: center;
-    font-size: 1rem;
+    &::before {
+        content: "▸";
+        flex: none;
+        width: var(--toc-marker-width);
+    }
+
+    &::after {
+        content: none;
+    }
 }
 
 /* Pinned, the bar reads as a breadcrumb: the article, then each section
@@ -516,6 +528,7 @@ main {
 
         margin: 0.25rem 0 2rem;
         padding-block: 0;
+        padding-left: calc(var(--column-inset) + var(--toc-marker-width));
 
         a {
             padding-block: 0.12em;
@@ -531,8 +544,8 @@ main {
         }
     }
 
-    .toc-current::after {
-        content: "▴";
+    .toc-current::before {
+        content: "▾";
     }
 }
 
