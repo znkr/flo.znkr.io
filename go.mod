@@ -12,7 +12,7 @@ require (
 	golang.org/x/image v0.49.0
 	golang.org/x/tools v0.54.0
 	znkr.io/diff v1.1.4
-	znkr.io/markst v0.0.0-20260909201755-dc9558a51721
+	znkr.io/markst v0.0.0-20270101095634-a4184aad7a5b
 )
 
 require (

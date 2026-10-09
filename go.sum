@@ -44,5 +44,5 @@ golang.org/x/tools v0.54.0/go.mod h1:yM00D0osYal/XCryfZXls84vNTsvWhi1iUF433evBo8
 gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0=
 znkr.io/diff v1.1.4 h1:ib4zEF5iyjcudfZGW5tCxiSitY+o4ZOz1gwEJ8KJFj8=
 znkr.io/diff v1.1.4/go.mod h1:NGb8XOI3voBG4nlWWNB2NulIQzdCfe9igGPVSXs6oSM=
-znkr.io/markst v0.0.0-20260909201755-dc9558a51721 h1:OYtk+tXi+g0pUKk7LFGA9GnckLK6nCo2HwPZxJtXPKg=
-znkr.io/markst v0.0.0-20260909201755-dc9558a51721/go.mod h1:WRnQ8qxyhS9tKGMdTj5vXxzAnwskxYkMerpboK6WAb8=
+znkr.io/markst v0.0.0-20270101095634-a4184aad7a5b h1:+GloYvZn8EWjJSzpPAOBh0+vtQ58tZ7kncXFzegdNOg=
+znkr.io/markst v0.0.0-20270101095634-a4184aad7a5b/go.mod h1:WRnQ8qxyhS9tKGMdTj5vXxzAnwskxYkMerpboK6WAb8=

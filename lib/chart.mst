@@ -1,0 +1,16 @@
+// Renders an interactive chart whose JSON specification lives at src (relative
+// to the document) and marks the document so the generator loads charts.css and
+// charts.js. The JSON schema is defined by ChartSpec in assets/charts/types.ts.
+#let chart(src, title: none) = [
+    #metadata((charts: true)) <doc-meta>
+    #html.elem(
+        "figure",
+        attrs: if title != none {
+            (class: "chart", data-src: src, aria-label: title)
+        } else {
+            (class: "chart", data-src: src)
+        },
+        block: true,
+        [],
+    )
+]
