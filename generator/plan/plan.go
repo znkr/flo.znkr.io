@@ -304,6 +304,7 @@ func siteMetadata(source, path string, d *markst.Doc, summary string) (site.Meta
 		Type:      d.Meta.Type,
 		Published: d.Meta.Published,
 		Updated:   d.Meta.Updated,
+		Charts:    d.Meta.Charts,
 		// The summary is rendered markup, so it carries the whitespace around
 		// the block it is written in. That whitespace is significant in the
 		// attribute of a meta tag and in the feed.

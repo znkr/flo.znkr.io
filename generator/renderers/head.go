@@ -69,6 +69,7 @@ func profileURLs() []string {
 type Head struct {
 	Title  string
 	Assets Assets
+	Charts bool
 	Links  []Link
 	Tags   []Tag
 	JSONLD template.JS
@@ -98,7 +99,7 @@ func property(n, content string) Tag { return Tag{Attr: "property", Name: n, Con
 
 // NewHead returns the head of the page m describes, which can load assets.
 func NewHead(m site.Metadata, assets Assets) (Head, error) {
-	h := Head{Title: m.Title, Assets: assets}
+	h := Head{Title: m.Title, Assets: assets, Charts: m.Charts}
 
 	if m.CanonicalURL != "" {
 		h.Links = append(h.Links, Link{"canonical", m.CanonicalURL})

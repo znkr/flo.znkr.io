@@ -1,0 +1,35 @@
+/* Shared chart tokens. Relies on color-scheme set by style.css so light-dark()
+   follows both system preference and the header theme toggle. */
+
+:root {
+    --chart-card-bg: light-dark(#fbfcfe, #2d303a);
+    --chart-grid: light-dark(rgba(31, 33, 41, 0.08), rgba(204, 209, 221, 0.09));
+    --chart-ref: light-dark(rgba(82, 85, 97, 0.45), rgba(164, 170, 184, 0.42));
+    --chart-ink: light-dark(#0f172a, #e8ecf5);
+    --chart-slower-bg: light-dark(rgba(220, 38, 38, 0.07), rgba(248, 113, 113, 0.09));
+    --chart-slower-text: light-dark(#b91c1c, #fca5a5);
+    --chart-row-hover: light-dark(rgba(31, 33, 41, 0.038), rgba(255, 255, 255, 0.045));
+    --chart-chip-hover: light-dark(rgba(31, 33, 41, 0.055), rgba(255, 255, 255, 0.06));
+    --chart-crosshair: light-dark(rgba(31, 33, 41, 0.28), rgba(204, 209, 221, 0.32));
+    --chart-pill-bg: light-dark(#ffffff, #3b404e);
+    --chart-pill-shadow: 0 1px 2px light-dark(rgba(15, 18, 28, 0.10), rgba(0, 0, 0, 0.32));
+    --chart-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Series palette */
+    --chart-blue: light-dark(#2563eb, #60a5fa);
+    --chart-sky: light-dark(#0ea5e9, #38bdf8);
+    --chart-slate: light-dark(#64748b, #94a3b8);
+    --chart-green: light-dark(#65a30d, #84cc16);
+    --chart-amber: light-dark(#d97706, #f59e0b);
+    --chart-amber-dark: light-dark(#b45309, #d97706);
+    --chart-red: light-dark(#dc2626, #f87171);
+    --chart-red-dark: light-dark(#991b1b, #c83e3e);
+    --chart-purple: light-dark(#7c3aed, #a78bfa);
+    --chart-cyan: light-dark(#0891b2, #22d3ee);
+
+    /* Severity bands (stacked bars) */
+    --chart-band1: light-dark(#0ea5e9, #38bdf8);
+    --chart-band2: light-dark(#f59e0b, #fbbf24);
+    --chart-band3: light-dark(#ea580c, #fb923c);
+    --chart-band4: light-dark(#dc2626, #f87171);
+}

@@ -79,6 +79,8 @@ type Metadata struct {
 	// Source is the path of the file the document is written in, relative to
 	// the repository root. It is empty for a document the generator writes.
 	Source string
+	// Charts reports whether the document embeds interactive charts.
+	Charts bool
 }
 
 // Draft reports whether the document is an article that has not been

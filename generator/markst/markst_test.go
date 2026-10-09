@@ -147,3 +147,29 @@ func TestLoadWithFailedLibrary(t *testing.T) {
 		t.Errorf("Err() = %q, want %q", got, want)
 	}
 }
+
+func TestLoadCharts(t *testing.T) {
+	tests := []struct {
+		name string
+		body string
+		want bool
+	}{
+		{"none", "No charts.\n", false},
+		{"one", "#metadata((charts: true)) <doc-meta>\n", true},
+		{"multiple", "#metadata((charts: true)) <doc-meta>\n#metadata((charts: true)) <doc-meta>\n", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			doc, err := Load(t.Context(), "site/doc/index.mst", []byte(docMeta+tt.body), nil, nil, types)
+			if err != nil {
+				t.Fatalf("Load() = %v", err)
+			}
+			if len(doc.Diags) != 0 {
+				t.Fatalf("Diags = %v, want none", doc.Diags)
+			}
+			if doc.Meta.Charts != tt.want {
+				t.Errorf("Charts = %v, want %v", doc.Meta.Charts, tt.want)
+			}
+		})
+	}
+}

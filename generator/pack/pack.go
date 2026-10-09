@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/tdewolff/minify/v2"
+	"github.com/tdewolff/minify/v2/json"
 	"github.com/tdewolff/minify/v2/svg"
 	"github.com/tdewolff/minify/v2/xml"
 
@@ -21,6 +22,7 @@ import (
 func Pack(ctx context.Context, filename string, c *build.Cache, s *site.Site) error {
 	minifier := minify.New()
 	minifier.AddFunc("image/svg+xml", svg.Minify)
+	minifier.AddFuncRegexp(regexp.MustCompile("[/+]json$"), json.Minify)
 	minifier.AddFuncRegexp(regexp.MustCompile("[/+]xml$"), xml.Minify)
 
 	file, err := os.OpenFile(filename, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0644)
@@ -46,7 +48,7 @@ func Pack(ctx context.Context, filename string, c *build.Cache, s *site.Site) er
 		}
 
 		switch mime {
-		case "image/svg+xml", "application/atom+xml", "application/xml":
+		case "image/svg+xml", "application/atom+xml", "application/xml", "application/json":
 			b, err = minifier.Bytes(d.MimeType, b)
 			if err != nil {
 				return fmt.Errorf("minification failed for %s: %v", d.Path, err)

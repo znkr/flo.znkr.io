@@ -6,6 +6,10 @@
 
     <link rel="stylesheet" href="{{ .Assets.URL "/_assets/style.css" }}">
     <script src="{{ .Assets.URL "/_assets/script.js" }}" defer></script>
+    {{- if .Charts }}
+    <link rel="stylesheet" href="{{ .Assets.URL "/_assets/charts.css" }}">
+    <script src="{{ .Assets.URL "/_assets/charts.js" }}" defer></script>
+    {{- end }}
 
     <link rel="icon" href="{{ .Assets.URL "/_assets/icon.svg" }}" type="image/svg+xml" sizes="any">
     <link rel="icon" href="{{ .Assets.URL "/_assets/icon.png" }}" type="image/png" sizes="48x48">

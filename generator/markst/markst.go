@@ -95,6 +95,7 @@ type Metadata struct {
 	Type      string
 	Published time.Time
 	Updated   time.Time
+	Charts    bool
 }
 
 // Err returns the errors in d.Diags as one error, or nil if there are none.
@@ -217,31 +218,41 @@ func Format(diags []Diagnostic) string {
 }
 
 func metadata(doc *value.Document) (Metadata, value.Content, []error) {
-	v, ok := markst.Query(doc, name.Make("doc-meta"))
-	if !ok {
+	vs := markst.Query(doc, name.Make("doc-meta"))
+	if len(vs) == 0 {
 		return Metadata{}, nil, []error{errors.New("missing doc-meta")}
-	}
-	d, err := dictFromValue(v)
-	if err != nil {
-		return Metadata{}, nil, []error{errors.New("doc-meta is not a dict")}
 	}
 
 	var meta Metadata
-	if title, ok := d.get[value.Str]("title"); ok {
-		meta.Title = string(title)
+	var summary value.Content
+	var errs []error
+	for _, v := range vs {
+		d, err := dictFromValue(v)
+		if err != nil {
+			return Metadata{}, nil, []error{errors.New("doc-meta is not a dict")}
+		}
+		if title, ok := d.get[value.Str]("title"); ok {
+			meta.Title = string(title)
+		}
+		if typ, ok := d.get[value.Str]("type"); ok {
+			meta.Type = string(typ)
+		}
+		if published, ok := d.get[value.Datetime]("published"); ok {
+			meta.Published = published.T
+			meta.Updated = published.T
+		}
+		if updated, ok := d.get[value.Datetime]("updated"); ok {
+			meta.Updated = updated.T
+		}
+		if s, ok := d.get[value.Content]("summary"); ok {
+			summary = s
+		}
+		if charts, ok := d.get[value.Bool]("charts"); ok && bool(charts) {
+			meta.Charts = true
+		}
+		errs = append(errs, d.errors...)
 	}
-	if typ, ok := d.get[value.Str]("type"); ok {
-		meta.Type = string(typ)
-	}
-	if published, ok := d.get[value.Datetime]("published"); ok {
-		meta.Published = published.T
-		meta.Updated = published.T
-	}
-	if updated, ok := d.get[value.Datetime]("updated"); ok {
-		meta.Updated = updated.T
-	}
-	summary, _ := d.get[value.Content]("summary")
-	return meta, summary, d.errors
+	return meta, summary, errs
 }
 
 type dict struct {

@@ -1,0 +1,198 @@
+/* Interactive legend chips */
+.chart-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.45rem;
+    margin-bottom: 0.55rem;
+}
+
+.chart-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-text-soft);
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.18s ease, border-color
+        0.15s ease;
+}
+
+.chart-chip:hover {
+    background: var(--chart-chip-hover);
+    color: var(--color-text);
+}
+
+.chart-chip.is-pinned {
+    border-color: var(--color-border);
+    background: var(--chart-chip-hover);
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.chart-chip.is-dim {
+    opacity: 0.4;
+}
+
+.chart-chip-swatch {
+    width: 12px;
+    height: 3px;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.chart-chip-swatch.dashed {
+    height: 0;
+    border-top: 2.5px dashed currentColor;
+    background: none;
+}
+
+/* SVG line charts */
+svg.chart-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    user-select: none;
+    touch-action: pan-y;
+}
+
+.chart-svg .axis-label {
+    fill: var(--color-text-soft);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-svg .axis-label.baseline {
+    fill: var(--chart-blue);
+    font-weight: 600;
+}
+
+.chart-svg .axis-title {
+    fill: var(--color-text-soft);
+    font-size: 11px;
+}
+
+.chart-svg .grid-line {
+    stroke: var(--chart-grid);
+    stroke-width: 1;
+}
+
+.chart-svg .axis-line {
+    stroke: var(--color-border);
+    stroke-width: 1;
+}
+
+.chart-svg .minor-tick {
+    stroke: var(--color-border);
+    stroke-width: 1;
+    opacity: 0.85;
+}
+
+.chart-svg .baseline-line {
+    stroke: var(--chart-blue);
+    stroke-width: 1.4;
+    stroke-dasharray: 4 3;
+    opacity: 0.85;
+}
+
+.chart-svg .median-line {
+    stroke: var(--color-text-soft-extra);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    opacity: 0.55;
+}
+
+.chart-svg .ref-layer {
+    transition: opacity 0.24s ease;
+    pointer-events: none;
+}
+
+.chart-svg .ref-layer.is-hidden {
+    opacity: 0;
+}
+
+.chart-svg .ref-line {
+    stroke: var(--chart-ref);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+}
+
+.chart-svg .ref-label {
+    fill: var(--color-text-soft);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    paint-order: stroke;
+    stroke: var(--chart-card-bg);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+.chart-svg .slower-region {
+    fill: var(--chart-slower-bg);
+}
+
+.chart-svg .region-label {
+    fill: var(--chart-slower-text);
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.chart-svg .crosshair {
+    stroke: var(--chart-crosshair);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    opacity: 0;
+    transition: opacity 0.14s ease;
+    pointer-events: none;
+}
+
+.chart-svg .crosshair.visible {
+    opacity: 1;
+}
+
+.chart-svg .series-group {
+    transition: opacity 0.2s ease;
+}
+
+.chart-svg .series-group.is-dim {
+    opacity: 0.16;
+}
+
+.chart-svg .series-line {
+    fill: none;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.chart-svg .series-group.is-focus .series-line {
+    stroke-width: 3;
+}
+
+.chart-svg .series-dot {
+    stroke: var(--chart-card-bg);
+    stroke-width: 1.5;
+    transition: r 0.14s ease;
+}
+
+.chart-svg .hover-dot {
+    stroke: var(--chart-card-bg);
+    stroke-width: 1.8;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease;
+}
+
+.chart-svg .hover-dot.visible {
+    opacity: 1;
+}
