@@ -126,9 +126,8 @@ func NewHead(m site.Metadata, assets Assets) (Head, error) {
 	h.Tags = append(h.Tags,
 		name("author", authorName),
 		name("fediverse:creator", fediverseCreator),
-		// The stylesheet has no dark palette, so a browser is told what it gets
-		// rather than left to derive one.
-		name("color-scheme", "light"),
+		// The stylesheet provides both light and dark palettes.
+		name("color-scheme", "light dark"),
 		name("theme-color", themeColor),
 	)
 	if m.Summary != "" {

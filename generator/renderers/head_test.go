@@ -68,7 +68,7 @@ func TestNewHeadTags(t *testing.T) {
 	const common = "" +
 		"name=author: Florian Zenker\n" +
 		"name=fediverse:creator: @znkr@hachyderm.io\n" +
-		"name=color-scheme: light\n" +
+		"name=color-scheme: light dark\n" +
 		"name=theme-color: #1d8fe1"
 
 	tests := []struct {
