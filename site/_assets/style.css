@@ -1,4 +1,6 @@
 :root {
+    color-scheme: light dark;
+
     /* One neutral ramp at hue 275 and one accent at hue 214, both from the
        header gradient. Values are OKLCH, written as sRGB hex. */
     --color-bg: #ffffff;
@@ -9,8 +11,8 @@
     --color-text: #1f2129;
     --color-text-soft: #525561;
     --color-text-soft-extra: #717481;
-    --color-text-faint: #9b9eaa;
-    --color-link: #008198;
+    --color-text-faint: #676b79;
+    --color-link: #006f85;
 
     --color-insert: #317a45;
     --color-insert-bg: #ecf7ee;
@@ -21,8 +23,9 @@
 
     --color-note: #116daf;
     --color-note-bg: #eaf5ff;
-    --color-tip: #cf9a35;
+    --color-tip: #9e6b0c;
     --color-tip-bg: #fff5e4;
+    --color-math-bg: #f7fbff;
 
     --gradient: linear-gradient(-225deg, #22e1ff 0%, #1d8fe1 48%, #746fd2 100%);
 
@@ -34,13 +37,11 @@
 
     /* The text column: its width, with the gutter on either side, and the side
        padding that lines a full-width box up with it. */
-    --column-width: 55rem;
+    --column-width: 53rem;
     --column-gutter: 1.5rem;
     --column-inset: max(var(--column-gutter), calc((100% - var(--column-width)) / 2 + var(--column-gutter)));
 
     --toc-bar-height: 2.75rem;
-    /* The width of the disclosure triangle before the unpinned label. */
-    --toc-marker-width: 0.9rem;
 
     /* The shadow of something floating over the text, falling down or up. */
     --shadow-down:
@@ -49,6 +50,10 @@
     --shadow-up:
         0 -2px 4px color-mix(in srgb, var(--color-text) 12%, transparent),
         0 -10px 32px color-mix(in srgb, var(--color-text) 20%, transparent);
+    --shadow-menu:
+        0 0 0 1px color-mix(in srgb, var(--color-border) 80%, transparent),
+        0 10px 28px -6px rgba(15, 18, 28, 0.14),
+        0 2px 6px -1px rgba(15, 18, 28, 0.06);
 
     --icon-admonition-note: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>');
     --icon-admonition-tip: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>');
@@ -57,11 +62,119 @@
     --icon-diff-unfold: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="m8.177.677 2.896 2.896a.25.25 0 0 1-.177.427H8.75v1.25a.75.75 0 0 1-1.5 0V4H5.104a.25.25 0 0 1-.177-.427L7.823.677a.25.25 0 0 1 .354 0ZM7.25 10.75a.75.75 0 0 1 1.5 0V12h2.146a.25.25 0 0 1 .177.427l-2.896 2.896a.25.25 0 0 1-.354 0l-2.896-2.896A.25.25 0 0 1 5.104 12H7.25v-1.25Zm-5-2a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5ZM6 8a.75.75 0 0 1-.75.75h-.5a.75.75 0 0 1 0-1.5h.5A.75.75 0 0 1 6 8Zm2.25.75a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5ZM12 8a.75.75 0 0 1-.75.75h-.5a.75.75 0 0 1 0-1.5h.5A.75.75 0 0 1 12 8Zm2.25.75a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5Z"></path></svg>');
     --icon-link: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg>');
     --icon-ext-link: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1Z"></path></svg>');
+    --icon-chevron: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg>');
+    --icon-sun: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-1.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm5.657-8.157a.75.75 0 0 1 0 1.061l-1.061 1.06a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734l1.06-1.06a.75.75 0 0 1 1.06 0Zm-9.193 9.193a.75.75 0 0 1 0 1.06l-1.06 1.061a.75.75 0 1 1-1.061-1.06l1.06-1.061a.75.75 0 0 1 1.061 0ZM8 0a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V.75A.75.75 0 0 1 8 0ZM3 8a.75.75 0 0 1-.75.75H.75a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 3 8Zm13 0a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 16 8Zm-8 5a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 8 13Zm3.536-1.464a.75.75 0 0 1 1.06 0l1.061 1.06a.75.75 0 0 1-1.06 1.061l-1.061-1.06a.75.75 0 0 1 0-1.061ZM2.343 2.343a.75.75 0 0 1 1.061 0l1.06 1.061a.751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018l-1.06-1.06a.75.75 0 0 1 0-1.06Z"></path></svg>');
+    --icon-moon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="M9.598 1.591a.749.749 0 0 1 .785-.175 7.001 7.001 0 1 1-8.967 8.967.75.75 0 0 1 .961-.96 5.5 5.5 0 0 0 7.046-7.046.75.75 0 0 1 .175-.786Zm1.616 1.945a7 7 0 0 1-7.678 7.678 5.499 5.499 0 1 0 7.678-7.678Z"></path></svg>');
 
     /* Brand marks: GitHub from primer/octicons, the other two from simple-icons. */
     --icon-github: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"></path></svg>');
     --icon-mastodon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"></path></svg>');
     --icon-bluesky: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"></path></svg>');
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+/* Soft dark slate palette with comfortable contrast and balanced accents.
+   Applied both when dark mode is chosen explicitly and when the system prefers
+   dark without an explicit light override. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-bg: #2a2d36;
+    --color-bg-footer: #252830;
+    --color-bg-code: #313540;
+    --color-bg-chrome: #3b404e;
+    --color-border: #464c5c;
+    --color-text: #ccd1dd;
+    --color-text-soft: #a4aab8;
+    --color-text-soft-extra: #9298a8;
+    --color-text-faint: #989eae;
+    --color-link: #6ac2d8;
+
+    --color-insert: #7ac892;
+    --color-insert-bg: #273b30;
+    --color-insert-gutter: #2f473a;
+    --color-delete: #e08a86;
+    --color-delete-bg: #3e2b2f;
+    --color-delete-gutter: #4b3439;
+
+    --color-note: #77b6ec;
+    --color-note-bg: #273748;
+    --color-tip: #dbb260;
+    --color-tip-bg: #3d3525;
+    --color-math-bg: #283342;
+
+    --gradient: linear-gradient(-225deg, #34cde6 0%, #2a8dd6 48%, #736ec8 100%);
+
+    --shadow-down:
+        0 4px 16px rgba(0, 0, 0, 0.28),
+        0 12px 32px rgba(0, 0, 0, 0.36);
+    --shadow-up:
+        0 -4px 16px rgba(0, 0, 0, 0.28),
+        0 -12px 32px rgba(0, 0, 0, 0.36);
+    --shadow-menu:
+        0 0 0 1px color-mix(in srgb, var(--color-border) 85%, transparent),
+        0 14px 32px -6px rgba(0, 0, 0, 0.42),
+        0 4px 10px -2px rgba(0, 0, 0, 0.24);
+
+    /* Dark ink line-art diagrams get a soft light padded frame in dark mode so
+       dark screenshots like truenas.png remain unframed. */
+    main .content img[src$="topology.png"] {
+        background: #e2e5ed;
+        padding: 0.75rem;
+        border-radius: var(--border-radius);
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+
+        --color-bg: #2a2d36;
+        --color-bg-footer: #252830;
+        --color-bg-code: #313540;
+        --color-bg-chrome: #3b404e;
+        --color-border: #464c5c;
+        --color-text: #ccd1dd;
+        --color-text-soft: #a4aab8;
+        --color-text-soft-extra: #9298a8;
+        --color-text-faint: #989eae;
+        --color-link: #6ac2d8;
+
+        --color-insert: #7ac892;
+        --color-insert-bg: #273b30;
+        --color-insert-gutter: #2f473a;
+        --color-delete: #e08a86;
+        --color-delete-bg: #3e2b2f;
+        --color-delete-gutter: #4b3439;
+
+        --color-note: #77b6ec;
+        --color-note-bg: #273748;
+        --color-tip: #dbb260;
+        --color-tip-bg: #3d3525;
+        --color-math-bg: #283342;
+
+        --gradient: linear-gradient(-225deg, #34cde6 0%, #2a8dd6 48%, #736ec8 100%);
+
+        --shadow-down:
+            0 4px 16px rgba(0, 0, 0, 0.28),
+            0 12px 32px rgba(0, 0, 0, 0.36);
+        --shadow-up:
+            0 -4px 16px rgba(0, 0, 0, 0.28),
+            0 -12px 32px rgba(0, 0, 0, 0.36);
+        --shadow-menu:
+            0 0 0 1px color-mix(in srgb, var(--color-border) 85%, transparent),
+            0 14px 32px -6px rgba(0, 0, 0, 0.42),
+            0 4px 10px -2px rgba(0, 0, 0, 0.24);
+
+        main .content img[src$="topology.png"] {
+            background: #e2e5ed;
+            padding: 0.75rem;
+            border-radius: var(--border-radius);
+        }
+    }
 }
 
 /* An element that sets --icon is a box the icon is masked into, filled with
@@ -127,7 +240,13 @@ body {
     color: var(--color-text);
 
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
-    line-height: 1.6;
+    line-height: 1.68;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+    border-radius: 3px;
 }
 
 a,
@@ -144,14 +263,12 @@ a:focus-visible {
 .site-header {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     flex-wrap: wrap;
     gap: 1rem;
 
-    border-top: 4px solid transparent;
-    border-image: var(--gradient) 1;
-
-    padding: 1rem var(--column-inset);
+    background: var(--gradient) top / 100% 4px no-repeat;
+    padding: calc(1rem + 4px) var(--column-inset) 1rem;
     margin-bottom: 1rem;
 
     .site-name {
@@ -163,6 +280,7 @@ a:focus-visible {
 
     nav {
         display: flex;
+        align-items: center;
         gap: 1.25rem;
         font-size: 0.9rem;
     }
@@ -171,6 +289,132 @@ a:focus-visible {
     .site-name:focus-visible {
         color: var(--color-link);
         text-decoration: none;
+    }
+}
+
+/* Segmented light/dark theme toggle. Hidden without JS; the active half sits
+   on a raised circular thumb so the active mode is always obvious. */
+.theme-toggle {
+    display: none;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-bg-code);
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid var(--color-link);
+        outline-offset: 2px;
+        border-radius: 999px;
+    }
+}
+
+.js .theme-toggle {
+    display: inline-flex;
+}
+
+.theme-option {
+    display: grid;
+    place-items: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border-radius: 999px;
+    transition: background-color 0.15s ease;
+
+    &::before {
+        content: "";
+        display: block;
+        width: 0.85rem;
+        height: 0.85rem;
+        transition: background-color 0.15s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &,
+        &::before {
+            transition: none;
+        }
+    }
+}
+
+.theme-light {
+    background: var(--color-bg);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text) 10%, transparent);
+
+    &::before {
+        background: var(--color-text);
+        --icon: var(--icon-sun);
+    }
+}
+
+.theme-dark {
+    background: transparent;
+
+    &::before {
+        background: var(--color-text-faint);
+        --icon: var(--icon-moon);
+    }
+}
+
+.theme-toggle:hover .theme-dark::before {
+    background: var(--color-text-soft);
+}
+
+:root[data-theme="dark"] {
+    .theme-light {
+        background: transparent;
+        box-shadow: none;
+
+        &::before {
+            background: var(--color-text-faint);
+        }
+    }
+
+    .theme-dark {
+        background: var(--color-bg-chrome);
+
+        &::before {
+            background: var(--color-text);
+        }
+    }
+
+    .theme-toggle:hover .theme-light::before {
+        background: var(--color-text-soft);
+    }
+
+    .theme-toggle:hover .theme-dark::before {
+        background: var(--color-text);
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        .theme-light {
+            background: transparent;
+            box-shadow: none;
+
+            &::before {
+                background: var(--color-text-faint);
+            }
+        }
+
+        .theme-dark {
+            background: var(--color-bg-chrome);
+
+            &::before {
+                background: var(--color-text);
+            }
+        }
+
+        .theme-toggle:hover .theme-light::before {
+            background: var(--color-text-soft);
+        }
+
+        .theme-toggle:hover .theme-dark::before {
+            background: var(--color-text);
+        }
     }
 }
 
@@ -217,23 +461,35 @@ main {
     }
 
     h1 {
-        font-size: 2.05rem;
+        font-size: clamp(1.85rem, 3.6vw, 2.35rem);
+        letter-spacing: -0.022em;
+        line-height: 1.18;
+        text-wrap: balance;
     }
 
     h2 {
-        font-size: 1.35rem;
+        font-size: 1.5rem;
+        margin-top: 2.75rem;
+        margin-bottom: 0.9rem;
+        letter-spacing: -0.018em;
+        text-wrap: balance;
     }
 
     h3 {
-        font-size: 1.125rem;
+        font-size: 1.2rem;
+        margin-top: 2.1rem;
+        margin-bottom: 0.75rem;
     }
 
     h4,
     h5,
     h6 {
-        font-size: 1rem;
+        font-size: 1.05rem;
+        margin-top: 1.75rem;
+        margin-bottom: 0.6rem;
     }
 
+    /* Hide heading anchor icons until hover/focus so they don't look like smudges */
     h2,
     h3,
     h4,
@@ -244,69 +500,77 @@ main {
             width: .8em;
             height: .8em;
             margin-left: .4em;
-            
+
             background: var(--color-text-soft-extra);
             --icon: var(--icon-link);
 
-            opacity: .22;
+            opacity: 0;
+            transition: opacity 0.15s ease;
         }
-    } 
+    }
 
     h2:hover,
     h3:hover,
     h4:hover,
     h5:hover,
-    h6:hover {
+    h6:hover,
+    h2:focus-within,
+    h3:focus-within,
+    h4:focus-within,
+    h5:focus-within,
+    h6:focus-within {
         .anchor-link {
-            opacity: 1;
+            opacity: 0.85;
         }
-    }
-
-    p,
-    ul,
-    ol {
-        font-size: 1rem;
     }
 
     pre {
         overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-border) transparent;
         background: var(--color-bg-code);
         width: 100%;
         padding: 0.626rem var(--block-inset);
         border-radius: var(--border-radius);
         font-family: var(--font-mono);
-        font-size: 0.875rem;
-        line-height: 1.4;
+        font-size: 0.8125rem;
+        line-height: 1.45;
     }
 
     .header {
-        text-align: center;
+        text-align: left;
         /* Margins between grid items add up; the item below brings its own. */
-        margin: 1rem 0 0;
+        margin: 1.25rem 0 0.5rem;
 
         h1 {
-            margin: 0 auto;
+            margin: 0;
         }
 
-        .date {
-            display: block;
-            font-size: 0.9rem;
+        .dates {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.45rem;
+            margin-top: 0.6rem;
             color: var(--color-text-soft);
+            font-size: 0.9rem;
+            font-variant-numeric: tabular-nums;
         }
 
         p {
-            margin: 0;
+            margin: 0.45rem 0 0;
         }
 
         .subtitle {
             display: block;
+            margin-top: 0.35rem;
             color: var(--color-text-soft);
         }
     }
 
-    /* The header of a page, and of the index, is flush with the text below. */
-    .page-header {
-        text-align: left;
+    .page-header p {
+        color: var(--color-text-soft);
     }
 
     .content {
@@ -316,10 +580,27 @@ main {
 
         img {
             max-width: 100%;
+            height: auto;
         }
 
-        p > code {
-            font-size: 0.9em;
+        :not(pre, td.code) > code {
+            font-size: 0.875em;
+            background: var(--color-bg-code);
+            padding: 0.12em 0.36em;
+            border-radius: 0.28rem;
+        }
+
+        a:not(.anchor-link) {
+            text-decoration: underline;
+            text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+            text-underline-offset: 0.18em;
+            text-decoration-thickness: 1px;
+            transition: text-decoration-color 0.15s ease;
+
+            &:hover,
+            &:focus-visible {
+                text-decoration-color: currentColor;
+            }
         }
 
         /* A link off the site ends in an icon on the baseline, drawn in the
@@ -352,11 +633,15 @@ main {
     }
 }
 
+:where(main .content) :where(p, ul, ol) {
+    font-size: 1.0625rem;
+}
+
 
 /* The table of contents is a bar below the article header that pins to the top
    of the viewport. It names the section being read, its bottom edge fills with
-   the share of the page read so far, and it opens the list: in place before it
-   pins, as a sheet below it once pinned. */
+   the share of the page read so far, and it opens the list as a card docked
+   below the bar in both unpinned and pinned states. */
 .toc {
     position: sticky;
     top: 0;
@@ -387,29 +672,34 @@ main {
     height: var(--toc-bar-height);
 
     display: flex;
+    align-items: center;
+    transform: translateZ(0);
 
-    /* In place below the header the bar is a plain line of text; pinned, it
-       gains a hairline and the reading progress along it. The background hides
-       the text scrolling under it. */
+    /* In place below the header the bar holds the trigger; pinned, it becomes
+       a frosted glass bar with a hairline and the reading progress along it. */
     background: var(--color-bg);
     border-bottom: 1px solid transparent;
-    transition: border-color .2s cubic-bezier(.4, 0, .2, 1);
+    transition: border-color .2s cubic-bezier(.4, 0, .2, 1), background-color .2s cubic-bezier(.4, 0, .2, 1);
 
     &.pinned {
+        anchor-name: --toc-anchor;
+        background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
         border-color: var(--color-border);
     }
 
     /* The progress uncovers the site gradient rather than stretching it,
-       so each point of the line keeps its color. */
+       so each point of the line keeps its color. Using width + fixed
+       background-size avoids Safari sticky clip-path repaint flickering. */
     &::after {
         content: "";
         position: absolute;
         left: 0;
-        right: 0;
         bottom: -1px;
         height: 2px;
-        background: var(--gradient);
-        clip-path: inset(0 calc((1 - var(--progress, 0)) * 100%) 0 0);
+        width: calc(var(--progress, 0) * 100%);
+        background: var(--gradient) left / 100vw 100% no-repeat;
         opacity: 0;
         transition: opacity .2s cubic-bezier(.4, 0, .2, 1);
     }
@@ -428,40 +718,83 @@ main {
 
 .toc-current {
     all: unset;
+    box-sizing: border-box;
     flex: 1;
     min-width: 0;
     padding: 0 var(--column-inset);
     cursor: pointer;
 
     display: flex;
+    align-items: center;
     white-space: nowrap;
     line-height: var(--toc-bar-height);
     font-size: 0.9rem;
 
     &::after {
-        content: "▾";
+        content: "";
         flex: none;
-        margin-left: 0.5em;
-        color: var(--color-text-soft-extra);
+        width: 0.85em;
+        height: 0.85em;
+        margin-left: 0.4em;
+        background: var(--color-text-soft-extra);
+        --icon: var(--icon-chevron);
+        transition: transform 0.16s ease, background-color 0.15s ease;
+    }
+
+    &:hover::after {
+        background: var(--color-link);
     }
 
     &:focus-visible {
-        text-decoration: underline;
+        outline: 2px solid var(--color-link);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &::after {
+            transition: none;
+        }
     }
 }
 
-/* Before the bar pins, the label is a disclosure, marked like a closed
-   <details>: the triangle before the word, pointing right. The expanded list
-   is indented by the triangle's width, so it starts under the word. */
-.toc-bar:not(.pinned) .toc-current {
-    &::before {
-        content: "▸";
-        flex: none;
-        width: var(--toc-marker-width);
+/* Before the bar pins, the trigger is a compact tonal button aligned with the
+   left edge of the text column. The bar keeps --toc-bar-height so pinning and
+   unpinning never shifts vertical layout. */
+.toc-bar:not(.pinned) {
+    padding: 0 var(--column-inset);
+
+    .toc-current {
+        anchor-name: --toc-anchor;
+        flex: 0 0 auto;
+        padding: 0.35rem 0.75rem 0.35rem 0.85rem;
+        line-height: 1.35;
+        font-size: 0.875rem;
+        font-weight: 500;
+        border-radius: 0.5rem;
+        background: var(--color-bg-code);
+        justify-content: flex-start;
+        transition: background-color 0.15s ease, color 0.15s ease;
+
+        &:hover {
+            background: var(--color-bg-chrome);
+            color: var(--color-link);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+}
+
+.toc:has(nav:popover-open) {
+    .toc-current::after {
+        transform: rotate(180deg);
+        background: var(--color-link);
     }
 
-    &::after {
-        content: none;
+    .toc-bar:not(.pinned) .toc-current {
+        background: var(--color-bg-chrome);
+        color: var(--color-text);
     }
 }
 
@@ -470,9 +803,12 @@ main {
    cut off at its end. */
 .toc-crumbs {
     min-width: 0;
-    max-width: 85%;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.toc-bar.pinned .toc-crumbs {
+    max-width: 85%;
 }
 
 .toc-path > :not(:last-child) {
@@ -512,61 +848,46 @@ main {
     }
 }
 
-/* Before the bar pins, the list expands in place below it instead of opening
-   as a sheet. The bar does not pin meanwhile, so the list scrolls away with the
-   page. */
-.toc:has(.toc-current[aria-expanded="true"]) {
-    position: relative;
-
-    nav {
-        display: block;
-        position: static;
-        max-height: none;
-        overflow: visible;
-        border-bottom: 0;
-        box-shadow: none;
-
-        margin: 0.25rem 0 2rem;
-        padding-block: 0;
-        padding-left: calc(var(--column-inset) + var(--toc-marker-width));
-
-        a {
-            padding-block: 0.12em;
-        }
-
-        /* Nothing has been read yet, so no section is marked as current. */
-        a.active {
-            color: var(--color-text);
-        }
-
-        ul ul a.active {
-            color: var(--color-text-soft);
-        }
-    }
-
-    .toc-current::before {
-        content: "▾";
-    }
-}
-
 /* The list is set like the contents of a paper: the sections in bold, the
-   subsections indented and softer. Below the pinned bar it opens as a sheet,
-   so its top is the bar's height, and the section being read is marked. */
+   subsections indented and softer. It opens as a frosted compact menu tucked
+   directly below the Contents button (unpinned) or top bar (pinned), aligned
+   to the column edge with rounded item targets. */
 .toc nav {
-    inset: var(--toc-bar-height) 0 auto 0;
+    inset: calc(var(--toc-bottom, var(--toc-bar-height)) + 0.3rem) auto auto var(--column-inset);
     margin: 0;
-    width: auto;
-    max-height: calc(100dvh - var(--toc-bar-height) - 2rem);
+    width: max-content;
+    min-width: 16rem;
+    max-width: min(25rem, calc(100vw - 2 * var(--column-gutter)));
+    max-height: min(65dvh, calc(100dvh - var(--toc-bar-height) - 2rem));
     overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
 
     border: 0;
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-bg);
-    box-shadow: var(--shadow-down);
+    border-radius: var(--border-radius);
+    background: color-mix(in srgb, var(--color-bg) 93%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-menu);
     color: var(--color-text);
 
-    padding: 1rem var(--column-inset) 1.25rem;
-    font-size: 0.95rem;
+    padding: 0.45rem;
+    font-size: 0.875rem;
+
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transform-origin: top left;
+    transition: opacity 0.14s ease-out, transform 0.14s ease-out;
+
+    @starting-style {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.985);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
 
     ul {
         list-style: none;
@@ -575,17 +896,27 @@ main {
     }
 
     > ul > li + li {
-        margin-top: 0.5em;
+        margin-top: 0.25rem;
     }
 
     ul ul {
-        padding-left: 1.25em;
+        padding-left: 0.9rem;
     }
 
     a {
         display: block;
-        padding-block: 0.25em;
+        padding: 0.28rem 0.65rem;
+        border-radius: 0.4rem;
         color: var(--color-text);
+        line-height: 1.4;
+        transition: background-color 0.12s ease, color 0.12s ease;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--color-bg-code);
+            color: var(--color-link);
+            text-decoration: none;
+        }
     }
 
     > ul > li > a {
@@ -598,6 +929,33 @@ main {
 
     a.active {
         color: var(--color-link);
+        background: color-mix(in srgb, var(--color-link) 10%, transparent);
+    }
+}
+
+/* Before the bar pins, nothing has been read yet, so no section is highlighted. */
+.toc:has(.toc-bar:not(.pinned)) nav {
+    a.active {
+        color: var(--color-text);
+        background: transparent;
+    }
+
+    ul ul a.active {
+        color: var(--color-text-soft);
+        background: transparent;
+    }
+
+    a:hover,
+    a:focus-visible {
+        background: var(--color-bg-code);
+        color: var(--color-link);
+    }
+}
+
+@supports (anchor-name: --x) {
+    .toc nav {
+        position-anchor: --toc-anchor;
+        top: calc(anchor(bottom) + 0.3rem);
     }
 }
 
@@ -610,14 +968,11 @@ main {
         "author profiles" / 1fr auto;
     align-items: center;
     gap: 0.5rem 1rem;
-    padding: 1.5rem var(--column-inset);
+    padding: calc(1.5rem + 2px) var(--column-inset) 1.5rem;
 
-    background: var(--color-bg-footer);
+    background: var(--gradient) top / 100% 2px no-repeat, var(--color-bg-footer);
     color: var(--color-text-soft);
     font-size: 0.8rem;
-
-    border-top: 2px solid transparent;
-    border-image: var(--gradient) 1;
 
     .footer-author {
         grid-area: author;
@@ -678,6 +1033,7 @@ main {
 
     p {
         margin: 0.5rem 0;
+        color: var(--color-text-soft);
     }
 }
 
@@ -700,16 +1056,19 @@ main {
 .code-snippet {
     display: block;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
     width: 100%;
     font-family: var(--font-mono);
-    font-size: 0.875rem;
-    line-height: 1.4;
+    font-size: 0.8125rem;
+    line-height: 1.45;
     border-collapse: collapse;
     border-spacing: 0;
     border: 0;
     background: var(--color-bg-code);
     border-radius: var(--border-radius);
-    margin-top: 0;
+    margin: 1.25rem 0;
     font-variant-numeric: tabular-nums;
     -webkit-text-size-adjust: none;
     text-size-adjust: none;
@@ -751,7 +1110,7 @@ main {
 
             user-select: none;
             -webkit-user-select: none;
-            padding: 0 0.5rem;
+            padding: 0 0.375rem;
             width: auto;
         }
 
@@ -854,12 +1213,27 @@ main {
     }
 }
 
-/* The scroll container the renderer puts around a table. The padding keeps
-   the table's outline inside it. */
+/* The scroll container the renderer puts around a table. It holds the outer
+   border and radius so horizontal scrolling does not clip the edge, plus
+   scroll-edge shadows when the table overflows. */
 .table-scroll {
     overflow-x: auto;
-    padding: 1px;
-    margin: 1rem 0;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+    margin: 1.25rem 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+    background-color: var(--color-bg);
+    background-image:
+        linear-gradient(to right, var(--color-bg) 30%, transparent),
+        linear-gradient(to left, var(--color-bg) 30%, transparent),
+        radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--color-text) 16%, transparent), transparent),
+        radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--color-text) 16%, transparent), transparent);
+    background-position: left center, right center, left center, right center;
+    background-repeat: no-repeat;
+    background-size: 2.5rem 100%, 2.5rem 100%, 0.75rem 100%, 0.75rem 100%;
+    background-attachment: local, local, scroll, scroll;
 
     > table {
         margin: 0;
@@ -872,15 +1246,11 @@ table:not(.code-snippet) {
     border-collapse: collapse;
     border-spacing: 0;
     width: 100%;
-    outline: 1px solid var(--color-border);
-    border-radius: var(--border-radius);
-    background: var(--color-bg);
     font-variant-numeric: tabular-nums;
 
     th {
-        background: var(--color-bg);
         color: var(--color-text);
-        padding: 0.4em 1.0em;
+        padding: 0.45em 0.75em;
         text-align: left;
         font-weight: bold;
         font-size: 1em;
@@ -888,12 +1258,19 @@ table:not(.code-snippet) {
         border-bottom: 1px solid var(--color-border);
     }
 
+    thead th {
+        background: var(--color-bg-code);
+    }
+
     td {
-        background: var(--color-bg);
-        padding: 0.4em 1.0em;
+        padding: 0.45em 0.75em;
         font-size: 1em;
         border-right: 1px solid var(--color-border);
         border-bottom: 1px solid var(--color-border);
+    }
+
+    td:first-child a {
+        white-space: nowrap;
     }
 
     /* Remove right border from last cell in each row */
@@ -921,12 +1298,13 @@ math[display="block"] {
 }
 
 div.math-box {
-    border: 1px solid;
-    border-color: var(--color-note);
-    border-radius: var(--border-radius);
+    background: var(--color-math-bg);
+    border: none;
+    border-left: 3px solid var(--color-note);
+    border-radius: 2px var(--border-radius) var(--border-radius) 2px;
 
-    margin: 1em 0;
-    padding: 0 1em;
+    margin: 1.15rem 0;
+    padding: 0.35rem 1.25rem;
     page-break-inside: avoid;
 
     /* Inline math is too wide to wrap or scroll on its own, so the box scrolls
@@ -1000,16 +1378,21 @@ div.math-box {
 
 .footnotes {
     hr {
-       border: 0;
+        border: 0;
         border-top: 1px solid var(--color-border);
     }
 
     li,
-    p, 
+    p,
     ul,
     ol {
-        margin: .1em;
+        margin: 0.1em;
         font-size: 0.85rem;
+    }
+
+    li {
+        margin: 0.45rem 0;
+        line-height: 1.55;
     }
 
     li:target {
@@ -1103,10 +1486,12 @@ div.math-box {
         cursor: pointer;
     }
 
-    /* Hover opens the note, which is indication enough. The keyboard gets the
-       underline, because all: unset took the focus ring with it. */
+    /* Hover opens the note, which is indication enough. Restore a focus ring
+       for keyboard users because all: unset removed the default one. */
     .footnote-mark:focus-visible {
-        text-decoration: underline;
+        outline: 2px solid var(--color-link);
+        outline-offset: 2px;
+        border-radius: 3px;
     }
 }
 

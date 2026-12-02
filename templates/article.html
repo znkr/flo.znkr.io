@@ -10,16 +10,19 @@
         <article>
         <header class="header">
             <h1>{{ .Meta.Title }}</h1>
+            <div class="dates">
             {{ if not .Meta.Published.IsZero }}
                 {{- $published := .Meta.Published.Format "January 2, 2006" }}
                 {{- $updated := .Meta.Updated.Format "January 2, 2006" }}
-                <span class="date">Posted on <time datetime="{{ .Meta.Published.Format "2006-01-02" }}">{{ $published }}</time></span>
+                <time datetime="{{ .Meta.Published.Format "2006-01-02" }}">{{ $published }}</time>
                 {{ if ne $published $updated }}
-                    <span class="date">Updated on <time datetime="{{ .Meta.Updated.Format "2006-01-02" }}">{{ $updated }}</time></span>
+                    <span aria-hidden="true">·</span>
+                    <span>Updated <time datetime="{{ .Meta.Updated.Format "2006-01-02" }}">{{ $updated }}</time></span>
                 {{ end }}
             {{ else }}
-                <span class="date">Preview</span>
+                <span>Preview</span>
             {{ end }}
+            </div>
         </header>
         
         {{ if .TOC -}}

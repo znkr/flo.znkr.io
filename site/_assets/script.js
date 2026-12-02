@@ -1,6 +1,10 @@
 document.addEventListener("DOMContentLoaded", main)
 
 function main() {
+    let toggle = document.querySelector(".theme-toggle")
+    if (toggle != null) {
+        new ThemeToggle(toggle)
+    }
     new Scroller()
     if (window.matchMedia("(hover: hover)").matches) {
         for (const mark of document.querySelectorAll(".footnote-mark")) {
@@ -12,6 +16,52 @@ function main() {
     }
     for (const table of document.querySelectorAll("table.code-snippet.diff")) {
         new DiffTable(table)
+    }
+}
+
+// ThemeToggle switches between light and dark themes and keeps the button's
+// accessible label in sync with the active mode. When the chosen mode matches
+// the system preference, the override is cleared so future system changes
+// take effect automatically.
+class ThemeToggle {
+    #button
+    #media
+
+    constructor(button) {
+        this.#button = button
+        this.#media = window.matchMedia("(prefers-color-scheme: dark)")
+        this.#sync()
+        this.#button.addEventListener("click", () => this.#toggle())
+        this.#media.addEventListener("change", () => this.#sync())
+    }
+
+    get #current() {
+        let saved = document.documentElement.dataset.theme
+        if (saved === "light" || saved === "dark") {
+            return saved
+        }
+        return this.#media.matches ? "dark" : "light"
+    }
+
+    #toggle() {
+        let next = this.#current === "dark" ? "light" : "dark"
+        let system = this.#media.matches ? "dark" : "light"
+        if (next === system) {
+            delete document.documentElement.dataset.theme
+            try { localStorage.removeItem("theme") } catch (e) {}
+        } else {
+            document.documentElement.dataset.theme = next
+            try { localStorage.setItem("theme", next) } catch (e) {}
+        }
+        this.#sync()
+    }
+
+    #sync() {
+        let current = this.#current
+        let next = current === "dark" ? "light" : "dark"
+        let label = `Color theme: ${current}. Switch to ${next} mode`
+        this.#button.setAttribute("aria-label", label)
+        this.#button.setAttribute("title", label)
     }
 }
 
@@ -88,9 +138,9 @@ class Scroller {
     #bar
     #path
     #label
-    #button
     #inset
     #place
+    #anchored
 
     constructor() {
         // A browser that cannot parse :popover-open has no sheet to open, and
@@ -107,12 +157,16 @@ class Scroller {
         this.#activeIndex = -1;
         // The label the page is served with.
         this.#label = 'contents';
+        this.#anchored = CSS.supports('anchor-name: --x');
         this.#aside = document.querySelector('.toc')
         this.#nav = this.#aside.querySelector('nav')
         this.#bar = this.#aside.querySelector('.toc-bar')
         this.#path = this.#aside.querySelector('.toc-path')
-        this.#button = this.#aside.querySelector('.toc-current')
-        this.#button.addEventListener('click', (e) => this.#toggle(e))
+        this.#nav.addEventListener('beforetoggle', (e) => {
+            if (e.newState === 'open' && !this.#anchored) {
+                this.#positionPopover();
+            }
+        })
         this.#nav.addEventListener('click', (e) => {
             if (e.target.closest('a')) {
                 this.#close()
@@ -277,54 +331,20 @@ class Scroller {
         });
     }
 
-    // toggle expands or collapses the list in place below the header. Pinned,
-    // the button opens the list as a sheet instead, which is the popover's own
-    // doing.
-    #toggle(e) {
-        if (!this.#expanded && this.#bar.classList.contains('pinned')) {
-            return;
-        }
-        e.preventDefault();
-        if (this.#expanded) {
-            this.#collapse();
-        } else {
-            this.#expand();
-        }
+    // positionPopover places the popover flush below its trigger (the Contents
+    // button when unpinned, the top bar when pinned) in browsers without CSS
+    // anchor positioning.
+    #positionPopover() {
+        let bottom = this.#shouldPin()
+            ? this.#bar.offsetHeight
+            : Math.round(this.#bar.querySelector('.toc-current').getBoundingClientRect().bottom);
+        this.#aside.style.setProperty('--toc-bottom', `${bottom}px`);
     }
 
-    // expanded reports whether the list is expanded in place.
-    get #expanded() {
-        return this.#button.getAttribute('aria-expanded') === 'true';
-    }
-
-    #expand() {
-        this.#button.setAttribute('aria-expanded', 'true');
-        this.#onScroll();
-    }
-
-    // collapse closes the list expanded in place. A list scrolled out above the
-    // viewport takes its height with it, and the page scrolls to keep the text
-    // in place.
-    #collapse() {
-        let above = this.#aside.getBoundingClientRect().bottom <= 0;
-        let top = this.#content.getBoundingClientRect().top;
-        this.#button.removeAttribute('aria-expanded');
-        // Browsers with scroll anchoring have kept the text in place already;
-        // the others are left with the whole height to make up.
-        let shift = this.#content.getBoundingClientRect().top - top;
-        if (above && shift !== 0) {
-            window.scrollBy({ top: shift, behavior: 'instant' });
-        }
-        this.#onScroll();
-    }
-
-    // close closes the list, open as a sheet or expanded in place.
+    // close closes the popover if it is open.
     #close() {
         if (this.#nav.matches(':popover-open')) {
             this.#nav.hidePopover();
-        }
-        if (this.#expanded) {
-            this.#collapse();
         }
     }
 
@@ -345,24 +365,26 @@ class Scroller {
         }
     }
 
-    #update() {
-        // A list expanded in place collapses once it has scrolled out of view,
-        // and an open sheet whose bar has come loose from the top becomes the
-        // list expanded in place.
-        if (this.#expanded && this.#aside.getBoundingClientRect().bottom <= 0) {
-            this.#collapse();
-        } else if (this.#nav.matches(':popover-open') && this.#bar.getBoundingClientRect().top >= 1) {
-            this.#nav.hidePopover();
-            this.#expand();
-        }
+    // shouldPin reports whether the sticky bar has reached the top of the
+    // viewport. Measured from the non-sticky content below it so Safari's
+    // asynchronous sticky scrolling does not transiently report an unpinned
+    // position while scrolling upward.
+    #shouldPin() {
+        return this.#content.getBoundingClientRect().top <= this.#bar.offsetHeight + 1;
+    }
 
+    #update() {
         // Every measurement comes before the first write, so that the frame lays
         // out once.
         let starts = this.#starts();
         let ramp = this.#ramp(starts);
         let place = this.#locate(Math.round(this.#line(window.scrollY, ramp)), starts);
         let width = this.#content.offsetWidth;
-        let bar = this.#bar.getBoundingClientRect();
+        let pinned = this.#shouldPin();
+
+        if (!this.#anchored && this.#nav.matches(':popover-open')) {
+            this.#positionPopover();
+        }
 
         // The stretch above the first heading reads as the first section.
         let i = Math.max(0, place.index - 1);
@@ -379,10 +401,6 @@ class Scroller {
             this.#tocLinks.forEach(link => link.classList.remove('active'));
             link.classList.add('active');
         }
-
-        // The sticky bar is pinned once its top has reached the viewport's.
-        // Expanded in place, it does not stick.
-        let pinned = !this.#expanded && bar.top < 1;
 
         // In place below the header the bar names the list. Pinned, it names
         // the section being read, and above the first heading the article
