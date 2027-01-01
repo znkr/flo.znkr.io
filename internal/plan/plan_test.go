@@ -19,6 +19,7 @@ import (
 // planning declares the build and runs none of it. A tree no step can survive
 // is planned without error, and fails only where a value is asked for.
 func TestPlanComputesNothing(t *testing.T) {
+	t.Parallel()
 	dir := fixture(t)
 	write(t, filepath.Join(dir, "site/about.mst"), "#no-such-function()\n")
 	write(t, filepath.Join(dir, "templates/article.html"), "{{ .Unterminated ")
@@ -39,6 +40,7 @@ func TestPlanComputesNothing(t *testing.T) {
 // not stop the site from loading: its metadata names the error type, the index
 // is rendered without it, and its page lists the errors naming the file.
 func TestDocumentErrorsRenderAnErrorPage(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, src, want string
 	}{
@@ -72,6 +74,7 @@ func TestDocumentErrorsRenderAnErrorPage(t *testing.T) {
 // what every document says about itself, which is all the index and the router
 // need, highlights nothing.
 func TestMetadataNeedsNoHighlighting(t *testing.T) {
+	t.Parallel()
 	c := build.NewCache(0)
 	s := load(t, fixture(t))
 
@@ -95,6 +98,7 @@ func TestMetadataNeedsNoHighlighting(t *testing.T) {
 // TestReloadReusesEverything checks the baseline incrementality rests on: a
 // rebuild from unchanged inputs runs no step twice.
 func TestReloadReusesEverything(t *testing.T) {
+	t.Parallel()
 	dir := fixture(t)
 
 	c := build.NewCache(0)
@@ -113,6 +117,7 @@ func TestReloadReusesEverything(t *testing.T) {
 // includes recompiles that document and nothing else, and that the fragments of
 // that document which don't involve the edited file are still reused.
 func TestRebuildsOnlyWhatChanged(t *testing.T) {
+	t.Parallel()
 	dir := fixture(t)
 
 	c := build.NewCache(0)
@@ -158,6 +163,7 @@ func TestRebuildsOnlyWhatChanged(t *testing.T) {
 // TestProseEditReusesFragments checks the point of keeping one artifact per
 // fragment: editing the prose around a code block does not highlight it again.
 func TestProseEditReusesFragments(t *testing.T) {
+	t.Parallel()
 	dir := fixture(t)
 
 	c := build.NewCache(0)
@@ -180,6 +186,7 @@ func TestProseEditReusesFragments(t *testing.T) {
 // TestRebuildsOnLibraryChange checks that a library edit reaches every document,
 // since any of them may use its bindings.
 func TestRebuildsOnLibraryChange(t *testing.T) {
+	t.Parallel()
 	dir := fixture(t)
 
 	c := build.NewCache(0)
@@ -205,6 +212,7 @@ func TestRebuildsOnLibraryChange(t *testing.T) {
 // TestDropsDeletedDocuments checks that the site is planned from the tree rather
 // than accumulated, so a deleted file leaves nothing behind.
 func TestDropsDeletedDocuments(t *testing.T) {
+	t.Parallel()
 	dir := fixture(t)
 
 	c := build.NewCache(0)
@@ -231,6 +239,7 @@ func TestDropsDeletedDocuments(t *testing.T) {
 // any artifact's key is missing an input, the warm build serves a value computed
 // before the edit and the two disagree.
 func TestTransparency(t *testing.T) {
+	t.Parallel()
 	// Files that legitimately change nothing that is rendered. Keeping this
 	// list explicit is also a check that the fixture carries no dead weight.
 	inert := map[string]bool{
@@ -248,27 +257,26 @@ func TestTransparency(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Scan() = %v", err)
 	}
+	// Warm the cache once on the unedited tree, rendering everything, since a
+	// value that was never computed cannot go stale.
+	warmCache := build.NewCache(0)
+	pristine := forceAll(t, warmCache, load(t, base))
 
 	for _, f := range tree.Files("") {
 		t.Run(f.Path, func(t *testing.T) {
+			t.Parallel()
 			dir := fixture(t)
-
-			// Warm the cache on the unedited tree, rendering everything, since
-			// a value that was never computed cannot go stale.
-			c := build.NewCache(0)
-			forceAll(t, c, load(t, dir))
 
 			appendTo(t, filepath.Join(dir, filepath.FromSlash(f.Path)), edit(f.Path))
 
-			warm := forceAll(t, c, load(t, dir))
-			cold := forceAll(t, c, load(t, dir))
+			warm := forceAll(t, warmCache, load(t, dir))
+			cold := forceAll(t, build.NewCache(0), load(t, dir))
 			if warm != cold {
 				t.Errorf("editing %s: a warm build and a cold one disagree", f.Path)
 			}
 
 			// A mutation that changes nothing proves nothing, so make sure the
 			// ones expected to matter actually do.
-			pristine := forceAll(t, c, load(t, base))
 			if changed := warm != pristine; changed == inert[f.Path] {
 				if changed {
 					t.Errorf("%s is listed as inert but editing it changed the output", f.Path)
@@ -284,6 +292,7 @@ func TestTransparency(t *testing.T) {
 // serve session needs: every edit mints new keys for the compile, the metadata,
 // the fragments and the pages, and the old ones have to go.
 func TestRepeatedEditsSettle(t *testing.T) {
+	t.Parallel()
 	dir := fixture(t)
 	const max = 512
 	c := build.NewCache(max)
@@ -312,6 +321,7 @@ func TestRepeatedEditsSettle(t *testing.T) {
 // scroll past, so the only thing that keeps the site free of them is a test
 // that reads them all.
 func TestNoDiagnostics(t *testing.T) {
+	t.Parallel()
 	for _, dir := range []string{"../testdata/root", "../.."} {
 		t.Run(dir, func(t *testing.T) {
 			c := build.NewCache(0)
@@ -342,7 +352,7 @@ func load(t *testing.T, dir string) *site.Site {
 	if err != nil {
 		t.Fatalf("Scan() = %v", err)
 	}
-	s, _, err := Plan(tree)
+	s, _, err := (Options{Unminified: true}).Plan(tree)
 	if err != nil {
 		t.Fatalf("Plan() = %v", err)
 	}
@@ -416,6 +426,7 @@ func edit(p string) string {
 // bundled lazily, non-runtime files (deno.json, *_test.ts) do not invalidate
 // bundle keys, and editing an imported module recomputes the bundle.
 func TestBundledAssets(t *testing.T) {
+	t.Parallel()
 	dir := fixture(t)
 	if err := os.MkdirAll(filepath.Join(dir, "assets/extra"), 0755); err != nil {
 		t.Fatal(err)

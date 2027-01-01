@@ -35,6 +35,7 @@ var update = flag.Bool("update", false, "rewrite the golden files in testdata/go
 // Run `go test ./internal -update` to regenerate the golden tree after an
 // intentional change, and read the diff before committing it.
 func TestGenerator(t *testing.T) {
+	t.Parallel()
 	const golden = "testdata/golden"
 
 	c, s, err := load.Dir(t.Context(), "testdata/root")
@@ -155,6 +156,7 @@ func abs(x int) int {
 // and ends up in the archive, so that a broken article or template is caught
 // here rather than on deploy.
 func TestPackSite(t *testing.T) {
+	t.Parallel()
 	// The test binary runs in the package directory, so the site root is one
 	// level up.
 	c, s, err := load.Dir(t.Context(), "..")

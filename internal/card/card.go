@@ -9,6 +9,7 @@ import (
 	"image/draw"
 	"image/png"
 	"strings"
+	"sync"
 
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/gofont/gobold"
@@ -84,7 +85,29 @@ var (
 
 	bold    = mustParse(gobold.TTF)
 	regular = mustParse(goregular.TTF)
+
+	// baseCard holds the static parts of every card (background, top gradient,
+	// Z mark, site name, and author name) so Render only draws the per-page
+	// title, summary, and publication date.
+	baseCard = sync.OnceValue(renderBase)
+
+	pngPool = &pngBufferPool{}
 )
+
+type pngBufferPool struct {
+	pool sync.Pool
+}
+
+func (p *pngBufferPool) Get() *png.EncoderBuffer {
+	if b, ok := p.pool.Get().(*png.EncoderBuffer); ok {
+		return b
+	}
+	return nil
+}
+
+func (p *pngBufferPool) Put(b *png.EncoderBuffer) {
+	p.pool.Put(b)
+}
 
 func mustParse(ttf []byte) *opentype.Font {
 	f, err := opentype.Parse(ttf)
@@ -94,8 +117,7 @@ func mustParse(ttf []byte) *opentype.Font {
 	return f
 }
 
-// Render returns the card for the page described by m, as a PNG.
-func Render(m site.Metadata) ([]byte, error) {
+func renderBase() *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, Width, Height))
 	draw.Draw(img, img.Bounds(), image.NewUniform(bg), image.Point{}, draw.Src)
 	fillGradient(img, image.Rect(0, 0, Width, barHeight))
@@ -104,7 +126,7 @@ func Render(m site.Metadata) ([]byte, error) {
 	drawMark(img, margin, markTop, markSize)
 	nameFace, err := newFace(bold, nameSize)
 	if err != nil {
-		return nil, err
+		panic(err)
 	}
 	nameMetrics := nameFace.Metrics()
 	nameBaseline := markTop + (markSize+nameMetrics.CapHeight.Ceil())/2
@@ -112,18 +134,36 @@ func Render(m site.Metadata) ([]byte, error) {
 	d.Dot = fixed.P(margin+markSize+markGap, nameBaseline)
 	d.DrawString(siteName)
 
-	// Footer: author on the left, publication month on the right.
+	// Footer: author on the left.
 	footerFace, err := newFace(regular, footerSize)
 	if err != nil {
-		return nil, err
+		panic(err)
 	}
 	footerBaseline := Height - footerBottom
 	fd := &font.Drawer{Dst: img, Src: image.NewUniform(textFaint), Face: footerFace}
 	fd.Dot = fixed.P(margin, footerBaseline)
 	fd.DrawString(authorName)
+
+	return img
+}
+
+// Render returns the card for the page described by m, as a PNG. When compress
+// is true it uses maximum PNG compression; otherwise it favors encoding speed.
+func Render(m site.Metadata, compress bool) ([]byte, error) {
+	base := baseCard()
+	img := image.NewRGBA(base.Rect)
+	copy(img.Pix, base.Pix)
+
+	// Footer: publication month on the right.
+	footerFace, err := newFace(regular, footerSize)
+	if err != nil {
+		return nil, err
+	}
+	footerBaseline := Height - footerBottom
 	if !m.Published.IsZero() {
 		date := m.Published.Format("January 2006")
 		dateWidth := font.MeasureString(footerFace, date).Ceil()
+		fd := &font.Drawer{Dst: img, Src: image.NewUniform(textFaint), Face: footerFace}
 		fd.Dot = fixed.P(Width-margin-dateWidth, footerBaseline)
 		fd.DrawString(date)
 	}
@@ -174,8 +214,16 @@ func Render(m site.Metadata) ([]byte, error) {
 		drawLines(img, summaryFace, textSoft, summary, groupTop+len(title)*titleLeading+summaryGap, summaryLeading)
 	}
 
+	level := png.BestSpeed
+	if compress {
+		level = png.BestCompression
+	}
 	var buf bytes.Buffer
-	if err := png.Encode(&buf, img); err != nil {
+	enc := png.Encoder{
+		CompressionLevel: level,
+		BufferPool:       pngPool,
+	}
+	if err := enc.Encode(&buf, img); err != nil {
 		return nil, err
 	}
 	return buf.Bytes(), nil
