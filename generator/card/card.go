@@ -204,7 +204,7 @@ func drawLines(img *image.RGBA, face font.Face, c color.Color, lines []string, t
 func wrap(face font.Face, s string, maxWidth int) []string {
 	var lines []string
 	var line string
-	for _, word := range strings.Fields(s) {
+	for word := range strings.FieldsSeq(s) {
 		candidate := word
 		if line != "" {
 			candidate = line + " " + word
@@ -284,12 +284,12 @@ func plainText(s string) string {
 func drawMark(img *image.RGBA, x0, y0, size int) {
 	const samples = 4
 	const total = samples * samples
-	for py := 0; py < size; py++ {
-		for px := 0; px < size; px++ {
+	for py := range size {
+		for px := range size {
 			var rSum, gSum, bSum, aSum int
-			for sy := 0; sy < samples; sy++ {
+			for sy := range samples {
 				v := (float64(py) + (float64(sy)+0.5)/samples) * 100.0 / float64(size)
-				for sx := 0; sx < samples; sx++ {
+				for sx := range samples {
 					u := (float64(px) + (float64(sx)+0.5)/samples) * 100.0 / float64(size)
 					c := sampleMark(u, v)
 					rSum += int(c.R)
