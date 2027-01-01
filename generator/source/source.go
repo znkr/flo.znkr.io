@@ -25,7 +25,7 @@ import (
 )
 
 // Dirs are the subdirectories of the site root that [Scan] reads.
-var Dirs = []string{"templates", "lib", "site"}
+var Dirs = []string{"templates", "lib", "assets", "site"}
 
 // File is one input file. It says where the file is and what it may become,
 // not what is in it: the bytes are reached through [Tree.Data] or [Tree.Sub],
@@ -47,8 +47,8 @@ type Tree struct {
 	sorted  []string
 }
 
-// Scan reads every file below root's templates, lib, and site directories.
-// Missing directories are skipped; hidden directories are not read.
+// Scan reads every file below root's [Dirs] directories. Missing directories
+// are skipped; hidden directories are not read.
 func Scan(root string) (*Tree, error) {
 	t := &Tree{
 		files:   make(map[string]*File),
@@ -158,6 +158,12 @@ func (t *Tree) Files(dir string) []*File {
 // The FS cannot read outside dir, so a step given this dependency can only
 // read files its key already hashes.
 func (t *Tree) Sub(dir string) build.Artifact[fs.FS] {
+	return t.SubFilter(dir, nil)
+}
+
+// SubFilter returns the files below dir for which keep reports true (or all
+// files if keep is nil) as an [fs.FS], keyed only by the retained files.
+func (t *Tree) SubFilter(dir string, keep func(*File) bool) build.Artifact[fs.FS] {
 	dir = strings.TrimSuffix(dir, "/")
 
 	// The path is a parameter of the rule so that moving a file changes the
@@ -166,6 +172,9 @@ func (t *Tree) Sub(dir string) build.Artifact[fs.FS] {
 	names := make([]string, 0, len(files))
 	contents := make([]build.Artifact[[]byte], 0, len(files))
 	for _, f := range files {
+		if keep != nil && !keep(f) {
+			continue
+		}
 		names = append(names, strings.TrimPrefix(f.Path, dir+"/"))
 		contents = append(contents, t.content[f.Path])
 	}

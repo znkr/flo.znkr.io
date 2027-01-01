@@ -30,6 +30,14 @@ jobs:
     - name: Test
       run: go test -v -vet=off ./...
 
+    - name: Set up Deno
+      uses: denoland/setup-deno@v2
+      with:
+        deno-version: v2.x
+
+    - name: Check, lint, format, and test assets
+      run: deno task check
+
   lint:
     runs-on: ubuntu-latest
     steps:

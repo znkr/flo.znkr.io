@@ -1,0 +1,204 @@
+/* Base resets, typography, links, lists, tables, figures, and footnotes. */
+
+code {
+    font-family: var(--font-mono);
+}
+
+*,
+::before,
+::after {
+    box-sizing: border-box;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+}
+
+p,
+ol,
+ul,
+table {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+}
+
+:is(ol, ul) :is(ol, ul) {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+html {
+    margin: 0;
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+body {
+    margin: 0;
+
+    /* A column that is at least as tall as the viewport, so that a short page
+       keeps the footer at the bottom edge instead of below the content. */
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+
+    background: var(--color-bg);
+    color: var(--color-text);
+
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji';
+    line-height: 1.68;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+a:focus-visible {
+    border-radius: 3px;
+}
+
+a,
+a:link,
+a:visited {
+    color: var(--color-link);
+    text-decoration: none;
+}
+a:hover,
+a:focus-visible {
+    text-decoration: underline;
+}
+
+.site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    background: var(--gradient) top / 100% 4px no-repeat;
+    padding: calc(1rem + 4px) var(--column-inset) 1rem;
+    margin-bottom: 1rem;
+
+    .site-name {
+        color: var(--color-text);
+        font-size: 1.125rem;
+        font-weight: 600;
+        letter-spacing: -0.012em;
+    }
+
+    nav {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        font-size: 0.9rem;
+    }
+
+    .site-name:hover,
+    .site-name:focus-visible {
+        color: var(--color-link);
+        text-decoration: none;
+    }
+}
+
+/* Segmented light/dark theme toggle. Hidden without JS; the active half sits
+   on a raised circular thumb so the active mode is always obvious. */
+.theme-toggle {
+    display: none;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-bg-code);
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid var(--color-link);
+        outline-offset: 2px;
+        border-radius: 999px;
+    }
+}
+
+.js .theme-toggle {
+    display: inline-flex;
+}
+
+.theme-option {
+    display: grid;
+    place-items: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border-radius: 999px;
+    transition: background-color 0.15s ease;
+
+    &::before {
+        content: "";
+        display: block;
+        width: 0.85rem;
+        height: 0.85rem;
+        transition: background-color 0.15s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &,
+        &::before {
+            transition: none;
+        }
+    }
+}
+
+.theme-light {
+    background: light-dark(var(--color-bg), transparent);
+    box-shadow: 0 1px 2px light-dark(color-mix(in srgb, var(--color-text) 10%, transparent),
+        transparent);
+
+    &::before {
+        background: light-dark(var(--color-text), var(--color-text-faint));
+        --icon: var(--icon-sun);
+    }
+}
+
+.theme-dark {
+    background: light-dark(transparent, var(--color-bg-chrome));
+
+    &::before {
+        background: light-dark(var(--color-text-faint), var(--color-text));
+        --icon: var(--icon-moon);
+    }
+}
+
+.theme-toggle:hover .theme-light::before {
+    background: light-dark(var(--color-text), var(--color-text-soft));
+}
+
+.theme-toggle:hover .theme-dark::before {
+    background: light-dark(var(--color-text-soft), var(--color-text));
+}
+
+/* The links of the header nav and the footer's accounts are set back until
+   hovered. */
+:is(.site-header nav, .footer-profiles) a {
+    color: var(--color-text-soft);
+
+    &:hover,
+    &:focus-visible {
+        color: var(--color-link);
+        text-decoration: none;
+    }
+}

@@ -11,8 +11,6 @@ import (
 	"strings"
 
 	"github.com/tdewolff/minify/v2"
-	"github.com/tdewolff/minify/v2/css"
-	"github.com/tdewolff/minify/v2/js"
 	"github.com/tdewolff/minify/v2/svg"
 	"github.com/tdewolff/minify/v2/xml"
 
@@ -22,9 +20,7 @@ import (
 
 func Pack(ctx context.Context, filename string, c *build.Cache, s *site.Site) error {
 	minifier := minify.New()
-	minifier.AddFunc("text/css", css.Minify)
 	minifier.AddFunc("image/svg+xml", svg.Minify)
-	minifier.AddFuncRegexp(regexp.MustCompile("^(application|text)/(x-)?(java|ecma)script$"), js.Minify)
 	minifier.AddFuncRegexp(regexp.MustCompile("[/+]xml$"), xml.Minify)
 
 	file, err := os.OpenFile(filename, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0644)
@@ -50,10 +46,10 @@ func Pack(ctx context.Context, filename string, c *build.Cache, s *site.Site) er
 		}
 
 		switch mime {
-		case "text/css", "image/svg+xml", "application/atom+xml", "application/xml", "text/javascript":
+		case "image/svg+xml", "application/atom+xml", "application/xml":
 			b, err = minifier.Bytes(d.MimeType, b)
 			if err != nil {
-				return fmt.Errorf("minification of failed for %s: %v", d.Path, err)
+				return fmt.Errorf("minification failed for %s: %v", d.Path, err)
 			}
 		}
 
