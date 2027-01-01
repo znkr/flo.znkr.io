@@ -1,0 +1,113 @@
+/* The links into the site and the statement, then the author and the accounts
+   elsewhere, each pair at the two edges of the column. */
+.site-footer {
+    display: grid;
+    grid-template:
+        "links statement"
+        "author profiles" / 1fr auto;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: calc(1.5rem + 2px) var(--column-inset) 1.5rem;
+
+    background: var(--gradient) top / 100% 2px no-repeat, var(--color-bg-footer);
+    color: var(--color-text-soft);
+    font-size: 0.8rem;
+
+    .footer-author {
+        grid-area: author;
+    }
+
+    .footer-statement {
+        grid-area: statement;
+        margin: 0;
+    }
+
+    .footer-links {
+        grid-area: links;
+    }
+
+    .footer-profiles {
+        grid-area: profiles;
+    }
+
+    .footer-profiles,
+    .footer-statement {
+        justify-self: end;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    /* A profile link renders its icon on ::before so the link itself stays
+       unmasked for focus outlines and meets minimum target size. */
+    .profile {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.5rem;
+        height: 1.5rem;
+
+        &::before {
+            content: "";
+            display: block;
+            width: 0.875rem;
+            height: 0.875rem;
+            background: currentColor;
+        }
+    }
+
+    .profile-github::before {
+        --icon: var(--icon-github);
+    }
+
+    .profile-mastodon::before {
+        --icon: var(--icon-mastodon);
+    }
+
+    .profile-bluesky::before {
+        --icon: var(--icon-bluesky);
+    }
+
+    @media (max-width: 36rem) {
+        grid-template:
+            "links"
+            "statement"
+            "author"
+            "profiles" / 1fr;
+
+        .footer-profiles,
+        .footer-statement {
+            justify-self: start;
+        }
+    }
+}
+
+.sub-content {
+    margin: 2.5rem 0;
+    padding: 0;
+
+    p {
+        margin: 0.5rem 0;
+        color: var(--color-text-soft);
+    }
+}
+
+.sub-content-header {
+    margin: 0.5rem 0 0.125rem 0;
+
+    h2 {
+        margin: 0;
+        font-size: 1.125rem;
+    }
+
+    span {
+        display: block;
+        color: var(--color-text-soft-extra);
+        font-size: 0.85rem;
+        font-variant-numeric: tabular-nums;
+    }
+}

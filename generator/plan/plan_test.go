@@ -405,10 +405,77 @@ func edit(p string) string {
 		return "+// transparency probe\n"
 	case ".css":
 		return "\n.transparency-probe { color: red; }\n"
-	case ".js":
-		return "\n// transparency probe\n"
+	case ".js", ".ts":
+		return "\nconsole.log(\"transparency probe\");\n"
 	default:
 		return "\n# transparency probe\n"
+	}
+}
+
+// TestBundledAssets checks that top-level .ts and .css files in assets/ are
+// bundled lazily, non-runtime files (deno.json, *_test.ts) do not invalidate
+// bundle keys, and editing an imported module recomputes the bundle.
+func TestBundledAssets(t *testing.T) {
+	dir := fixture(t)
+	if err := os.MkdirAll(filepath.Join(dir, "assets/extra"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	write(t, filepath.Join(dir, "assets/deno.json"), `{"compilerOptions":{"strict":true}}`)
+	write(t, filepath.Join(dir, "assets/extra.ts"), `import { msg } from "./extra/msg.ts"; console.log(msg)`)
+	write(t, filepath.Join(dir, "assets/extra/msg.ts"), `export const msg: string = "v1"`)
+	write(t, filepath.Join(dir, "assets/extra/msg_test.ts"), `Deno.test("ok", () => {})`)
+
+	c := build.NewCache(0)
+	s1 := load(t, dir)
+
+	// Planning must not bundle assets eagerly.
+	if got := c.Stats().Kinds["asset"].Misses; got != 0 {
+		t.Fatalf("planning bundled %d assets, want 0", got)
+	}
+	if s1.Doc("/_assets/msg_test.js") != nil || s1.Doc("/_assets/deno.json") != nil {
+		t.Fatal("non-entry files in assets/ became site documents")
+	}
+
+	d1 := s1.Doc("/_assets/extra.js")
+	if d1 == nil {
+		t.Fatal("/_assets/extra.js is missing from the plan")
+	}
+	b1, err := d1.Page.Get(t.Context(), c)
+	if err != nil {
+		t.Fatalf("Page.Get() = %v", err)
+	}
+	if !bytes.Contains(b1, []byte(`"v1"`)) {
+		t.Fatalf("bundle missing v1:\n%s", b1)
+	}
+
+	// Editing deno.json or a *_test.ts file must not invalidate the bundle.
+	write(t, filepath.Join(dir, "assets/deno.json"), `{"compilerOptions":{"strict":true},"fmt":{}}`)
+	write(t, filepath.Join(dir, "assets/extra/msg_test.ts"), `Deno.test("changed", () => {})`)
+	s2 := load(t, dir)
+	d2 := s2.Doc("/_assets/extra.js")
+	if d2.Page.Key() != d1.Page.Key() {
+		t.Fatal("editing deno.json or *_test.ts changed /_assets/extra.js key")
+	}
+	if _, err := d2.Page.Get(t.Context(), c); err != nil {
+		t.Fatalf("Page.Get() after non-runtime edit = %v", err)
+	}
+	if got := c.Stats().Kinds["asset"].Misses; got != 1 {
+		t.Fatalf("non-runtime edit triggered re-bundle: misses = %d, want 1", got)
+	}
+
+	// Editing an imported module must invalidate the bundle and update its output.
+	write(t, filepath.Join(dir, "assets/extra/msg.ts"), `export const msg: string = "v2"`)
+	s3 := load(t, dir)
+	d3 := s3.Doc("/_assets/extra.js")
+	if d3.Page.Key() == d1.Page.Key() {
+		t.Fatal("editing imported module kept the same bundle key")
+	}
+	b3, err := d3.Page.Get(t.Context(), c)
+	if err != nil {
+		t.Fatalf("Page.Get() after module edit = %v", err)
+	}
+	if !bytes.Contains(b3, []byte(`"v2"`)) {
+		t.Fatalf("updated bundle missing v2:\n%s", b3)
 	}
 }
 

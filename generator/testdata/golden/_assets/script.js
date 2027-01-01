@@ -1,1 +1,1 @@
-function greet(e){console.log("hello, "+e)}
+(()=>{function l(o){console.log("hello, "+o)}l("world");})();

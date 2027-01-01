@@ -4,6 +4,9 @@
 package plan
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
 	"html/template"
 	"io/fs"
 	"mime"
@@ -11,6 +14,7 @@ import (
 	"slices"
 	"strings"
 
+	"flo.znkr.io/generator/assets"
 	"flo.znkr.io/generator/build"
 	"flo.znkr.io/generator/card"
 	"flo.znkr.io/generator/markst"
@@ -42,6 +46,8 @@ const robotsTxt = "User-agent: *\n" +
 type Options struct {
 	// Drafts reports whether the index and the feed list the drafts.
 	Drafts bool
+	// Unminified reports whether bundled JS and CSS assets are left unminified.
+	Unminified bool
 }
 
 // Plan declares the build of the site tree with the zero [Options] and returns
@@ -58,10 +64,49 @@ func (o Options) Plan(tree *source.Tree) (*site.Site, build.Artifact[[]markst.Di
 
 	// A page loads a file in _assets by a URL that carries the key of the
 	// file's artifact, which is a hash of its content.
-	var assets renderers.Assets
+	var pageAssets renderers.Assets
 	for _, f := range tree.Files("site/_assets") {
 		p := strings.TrimPrefix(f.Path, "site")
-		assets = append(assets, renderers.Asset{Path: p, URL: p + "?v=" + tree.Data(f).Key().String()[:8]})
+		pageAssets = append(pageAssets, renderers.Asset{Path: p, URL: p + "?v=" + tree.Data(f).Key().String()[:8]})
+	}
+
+	var docs []site.Doc
+
+	// Top-level .ts and .css files in assets/ are bundled entry points served
+	// under /_assets/; files in subdirectories are modules imported by them.
+	// Non-runtime files (deno.json, *_test.ts, hidden files) are excluded from
+	// assetFS so editing them does not invalidate bundle keys.
+	if assetFiles := tree.Files("assets"); len(assetFiles) > 0 {
+		assetFS := tree.SubFilter("assets", isAssetSource)
+		for _, f := range assetFiles {
+			if path.Dir(f.Path) != "assets" || !isAssetSource(f) {
+				continue
+			}
+			entry := path.Base(f.Path)
+			ext := path.Ext(entry)
+			if ext != ".ts" && ext != ".css" {
+				continue
+			}
+			outExt := ext
+			outName := entry
+			if ext == ".ts" {
+				outExt = ".js"
+				outName = strings.TrimSuffix(entry, ".ts") + ".js"
+			}
+			p := "/_assets/" + outName
+			data := build.Derive[[]byte]("asset", assets.Bundle, entry, assetFS, !o.Unminified)
+			ver := assetVersion(entry, !o.Unminified, assetFiles, tree)
+			pageAssets = append(pageAssets, renderers.Asset{Path: p, URL: p + "?v=" + ver})
+			docs = append(docs, site.Doc{
+				Path:        p,
+				Source:      f.Path,
+				MimeType:    mimeType(outExt),
+				Meta:        noMeta(),
+				Errors:      noErrors(),
+				Page:        data,
+				FeedContent: data,
+			})
+		}
 	}
 
 	var libs []build.Artifact[*markst.Lib]
@@ -75,7 +120,6 @@ func (o Options) Plan(tree *source.Tree) (*site.Site, build.Artifact[[]markst.Di
 		libs = append(libs, build.Derive[*markst.Lib]("lib", markst.LoadLibrary, f.Path, tree.Data(f)))
 	}
 
-	var docs []site.Doc
 	// entries and contents run parallel over the compiled documents: the
 	// articles are selected from the first, and the feed reads both.
 	var entries []build.Artifact[renderers.Entry]
@@ -146,7 +190,7 @@ func (o Options) Plan(tree *source.Tree) (*site.Site, build.Artifact[[]markst.Di
 		content := build.Derive[[]byte]("content", renderers.RenderBody, templates, mdoc, bodyFrags, p, docRoot, markst.Endnotes)
 		body := build.Derive[[]byte]("body", renderers.RenderBody, templates, mdoc, bodyFrags, p, docRoot, markst.Popovers)
 		toc := build.Derive[[]byte]("toc", markst.RenderTOC, mdoc, bodyFrags, p)
-		page := build.Derive[[]byte]("page", renderers.RenderPage, templates, meta, assets, body, toc)
+		page := build.Derive[[]byte]("page", renderers.RenderPage, templates, meta, pageAssets, body, toc)
 		cardImg := build.Derive[[]byte]("card", card.Render, meta)
 
 		docs = append(docs, site.Doc{
@@ -174,7 +218,7 @@ func (o Options) Plan(tree *source.Tree) (*site.Site, build.Artifact[[]markst.Di
 		ImageHeight:  card.Height,
 	})
 	listed := build.Derive[[]renderers.Entry]("articles", articles, entries, o)
-	index := build.Derive[[]byte]("index", renderers.RenderIndex, templates, indexMeta, assets, listed)
+	index := build.Derive[[]byte]("index", renderers.RenderIndex, templates, indexMeta, pageAssets, listed)
 	feed := build.Derive[[]byte]("feed", renderers.RenderAtom, siteTitle, listed, entries, contents)
 	// entries holds the compiled documents, which the index is not one of, and
 	// the feed reads it against contents. The sitemap lists the index too.
@@ -347,6 +391,39 @@ func canonicalURL(p string) string { return siteOrigin + p }
 
 // cardURL returns the URL a link preview loads the card of the page at p from.
 func cardURL(p string) string { return siteOrigin + cardPath(p) }
+
+// assetVersion returns a deterministic 8-hex-character version tag for a
+// bundled asset. build.Derive keys include in-memory function pointers (which
+// vary across processes under ASLR), so URL query tags hash only the entry
+// parameters and the content-addressed source keys.
+func assetVersion(entry string, minify bool, files []*source.File, tree *source.Tree) string {
+	h := sha256.New()
+	fmt.Fprintf(h, "%s\x00%t\x00", entry, minify)
+	for _, f := range files {
+		if !isAssetSource(f) {
+			continue
+		}
+		k := tree.Data(f).Key()
+		fmt.Fprintf(h, "%s\x00", f.Path)
+		h.Write(k[:])
+	}
+	return hex.EncodeToString(h.Sum(nil))[:8]
+}
+
+// isAssetSource reports whether f is a runtime asset source file (non-hidden
+// .ts, .js, .css, or .svg file, excluding *_test.ts).
+func isAssetSource(f *source.File) bool {
+	base := path.Base(f.Path)
+	if strings.HasPrefix(base, ".") || strings.HasSuffix(base, "_test.ts") {
+		return false
+	}
+	switch path.Ext(base) {
+	case ".ts", ".js", ".css", ".svg":
+		return true
+	default:
+		return false
+	}
+}
 
 // mimeType reports how a file with this extension is served.
 func mimeType(ext string) string {

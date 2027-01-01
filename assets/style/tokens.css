@@ -1,0 +1,121 @@
+/* Design tokens: color palette, typography, spacing, and SVG icon variables. */
+
+:root {
+    color-scheme: light dark;
+
+    /* One neutral ramp at hue 275 and one accent at hue 214, both from the
+       header gradient. Values are OKLCH, written as sRGB hex. */
+    --color-bg: light-dark(#ffffff, #2a2d36);
+    --color-bg-footer: light-dark(#fbfcfe, #252830);
+    --color-bg-code: light-dark(#f5f6fa, #313540);
+    --color-bg-chrome: light-dark(#eef0f6, #3b404e);
+    --color-border: light-dark(#d8dae3, #464c5c);
+    --color-text: light-dark(#1f2129, #ccd1dd);
+    --color-text-soft: light-dark(#525561, #a4aab8);
+    --color-text-soft-extra: light-dark(#646775, #9ba1b2);
+    --color-text-faint: light-dark(#676b79, #989eae);
+    --color-link: light-dark(#006f85, #6ac2d8);
+
+    --color-insert: light-dark(#317a45, #7ac892);
+    --color-insert-bg: light-dark(#ecf7ee, #273b30);
+    --color-insert-gutter: light-dark(#def1e1, #2f473a);
+    --color-delete: light-dark(#a34945, #e08a86);
+    --color-delete-bg: light-dark(#fbf1f0, #3e2b2f);
+    --color-delete-gutter: light-dark(#f8e6e4, #4b3439);
+
+    --color-note: light-dark(#116daf, #77b6ec);
+    --color-note-bg: light-dark(#eaf5ff, #273748);
+    --color-tip: light-dark(#9e6b0c, #dbb260);
+    --color-tip-bg: light-dark(#fff5e4, #3d3525);
+    --color-math-bg: light-dark(#f7fbff, #283342);
+
+    --gradient: linear-gradient(
+        -225deg,
+        light-dark(#22e1ff, #34cde6) 0%,
+        light-dark(#1d8fe1, #2a8dd6) 48%,
+        light-dark(#746fd2, #736ec8) 100%
+    );
+
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", "Roboto Mono", monospace;
+
+    --border-radius: 0.625rem;
+    /* The distance from the left edge of a code block to its first column. */
+    --block-inset: 1rem;
+
+    /* The text column: its width, with the gutter on either side, and the side
+       padding that lines a full-width box up with it. */
+    --column-width: 53rem;
+    --column-gutter: 1.5rem;
+    --column-inset: max(var(--column-gutter), calc((100% - var(--column-width)) / 2 + var(--column-gutter)));
+
+    --toc-bar-height: 2.75rem;
+
+    /* The shadow of something floating over the text, falling down or up. */
+    --shadow-down:
+        0 2px 4px light-dark(color-mix(in srgb, var(--color-text) 12%, transparent), rgba(0, 0, 0, 0.28)),
+        0 10px 32px light-dark(color-mix(in srgb, var(--color-text) 20%, transparent), rgba(0, 0, 0, 0.36));
+    --shadow-up:
+        0 -2px 4px light-dark(color-mix(in srgb, var(--color-text) 12%, transparent), rgba(0, 0, 0, 0.28)),
+        0 -10px 32px light-dark(color-mix(in srgb, var(--color-text) 20%, transparent), rgba(0, 0, 0, 0.36));
+    --shadow-menu:
+        0 0 0 1px color-mix(in srgb, var(--color-border) 82%, transparent),
+        0 12px 30px -6px light-dark(rgba(15, 18, 28, 0.14), rgba(0, 0, 0, 0.42)),
+        0 3px 8px -1px light-dark(rgba(15, 18, 28, 0.06), rgba(0, 0, 0, 0.24));
+
+    --icon-admonition-note: url("./icons/admonition-note.svg");
+    --icon-admonition-tip: url("./icons/admonition-tip.svg");
+    --icon-diff-unfold-down: url("./icons/diff-unfold-down.svg");
+    --icon-diff-unfold-up: url("./icons/diff-unfold-up.svg");
+    --icon-diff-unfold: url("./icons/diff-unfold.svg");
+    --icon-link: url("./icons/link.svg");
+    --icon-ext-link: url("./icons/ext-link.svg");
+    --icon-chevron: url("./icons/chevron.svg");
+    --icon-sun: url("./icons/sun.svg");
+    --icon-moon: url("./icons/moon.svg");
+
+    /* Brand marks: GitHub from primer/octicons, the other two from simple-icons. */
+    --icon-github: url("./icons/github.svg");
+    --icon-mastodon: url("./icons/mastodon.svg");
+    --icon-bluesky: url("./icons/bluesky.svg");
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Dark ink line-art diagrams get a soft light padded frame in dark mode so
+       dark screenshots like truenas.png remain unframed. */
+    main .content img[src$="topology.png"] {
+        background: #e2e5ed;
+        padding: 0.75rem;
+        border-radius: var(--border-radius);
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+
+        main .content img[src$="topology.png"] {
+            background: #e2e5ed;
+            padding: 0.75rem;
+            border-radius: var(--border-radius);
+        }
+    }
+}
+
+/* An element that sets --icon is a box the icon is masked into, filled with
+   its background. --icon does not inherit, so what is inside the box is not
+   masked; where it is unset, the mask is none. */
+@property --icon {
+    syntax: "*";
+    inherits: false;
+}
+
+:where(*)::before,
+:where(*)::after {
+    mask: var(--icon) center / contain no-repeat;
+}

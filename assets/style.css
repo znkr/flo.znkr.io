@@ -1,0 +1,10 @@
+/* Entry point for /_assets/style.css. Imports site stylesheets in cascade
+   order: tokens first, then base typography, page layout, and components. */
+
+@import "./style/tokens.css";
+@import "./style/base.css";
+@import "./style/layout.css";
+@import "./style/toc.css";
+@import "./style/footer.css";
+@import "./style/code.css";
+@import "./style/blocks.css";

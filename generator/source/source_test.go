@@ -21,10 +21,10 @@ func TestScanReadsEverything(t *testing.T) {
 	}
 
 	want := []string{
+		"assets/script.ts",
+		"assets/style.css",
 		"lib/article.mst",
 		"lib/base.mst",
-		"site/_assets/script.js",
-		"site/_assets/style.css",
 		"site/about.mst",
 		"site/diffs/after.go",
 		"site/diffs/before.go",
@@ -62,10 +62,8 @@ func TestScanDocs(t *testing.T) {
 	}
 
 	// Everything under site that isn't hidden and isn't excluded by an
-	// .ignore. lib and templates are inputs, never documents.
+	// .ignore. assets, lib and templates are inputs, never documents.
 	want := []string{
-		"site/_assets/script.js",
-		"site/_assets/style.css",
 		"site/about.mst",
 		"site/diffs/after.go",
 		"site/diffs/before.go",
@@ -153,7 +151,7 @@ func TestSubIsAWellBehavedFS(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Sub().Get(t.Context(), build.NewCache(0)) = %v", err)
 	}
-	if err := fstest.TestFS(fsys, "about.mst", "snippets/hello.go", "diffs/before.go", "_assets/style.css"); err != nil {
+	if err := fstest.TestFS(fsys, "about.mst", "snippets/hello.go", "diffs/before.go"); err != nil {
 		t.Error(err)
 	}
 

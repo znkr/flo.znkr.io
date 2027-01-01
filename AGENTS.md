@@ -13,11 +13,12 @@ the Go program in `generator`, and deployed to GitHub Pages as a tar archive.
 ```
 go run ./generator serve          # serve at localhost:8080, rebuilding on file changes
 go run ./generator pack out.tar   # pack the whole site into a tar archive
-go test ./...                     # all tests
+go test ./...                     # all Go tests
 go test ./generator -run TestGenerator          # golden end-to-end test
 go test ./generator -update                     # rewrite testdata/golden after an intentional change
 go test ./generator -bench . -run '^$'          # cache benchmarks
 go vet ./...
+deno task check                   # format check, lint, type-check, and test assets
 ```
 
 `gofmt -l .` fails on `generator/markst/markst.go`: it holds a method with type
@@ -26,11 +27,16 @@ reformat around it, and do not trust a gofmt exit code as a lint result.
 
 ## Layout
 
-- `site/` — the articles and assets, one directory per article with an
-  `index.mst` and whatever it includes. `site/_assets` holds the CSS, JS and
-  icons.
+- `site/` — the articles and static assets, one directory per article with an
+  `index.mst` and whatever it includes. `site/_assets` holds static files such
+  as icons that are served as-is.
+- `assets/` — TypeScript and CSS entry points and their imported modules. Each
+  top-level `.ts` (excluding `*_test.ts`) and `.css` file is bundled in-process
+  by `esbuild` (`generator/assets`) and served at `/_assets/<name>.js` and
+  `/_assets/<name>.css` with a content-hash `?v=` query parameter. Type-checking
+  and unit tests use Deno (`deno.json`), provided via `../flake.nix`.
 - `lib/` — markst libraries every document gets without an import: `article`,
-  `page`, admonitions, math.
+  `page`, admonitions, math, charts.
 - `templates/` — `html/template` files. `article.html` and `page.html` are the
   two page templates, named by a document's `type` metadata; `fragments/` holds
   the partials, including the ones the snippet and diff includes are drawn with.
@@ -53,11 +59,11 @@ passed to `Artifact.Get`; that argument is not part of the key.
 
 The pipeline:
 
-1. `source.Scan` reads `templates`, `lib` and `site` into an immutable hashed
-   `Tree`. It is the only filesystem boundary — everything downstream reads
-   through the tree, so any input a step can reach is one that has been hashed.
-   An `.ignore` file excludes its globs from becoming documents; the files are
-   still read, because they are snippet and diff sources.
+1. `source.Scan` reads `templates`, `lib`, `assets` and `site` into an immutable
+   hashed `Tree`. It is the only filesystem boundary — everything downstream
+   reads through the tree, so any input a step can reach is one that has been
+   hashed. An `.ignore` file excludes its globs from becoming documents; the
+   files are still read, because they are snippet and diff sources.
 2. `plan.Plan` (in `generator/plan`) declares the whole site as artifacts and
    returns a `*site.Site` plus one artifact holding every diagnostic. This is
    where a change to what the site is made of goes: paths, metadata, which
@@ -79,8 +85,28 @@ this build did not recompile.
 
 `serve` holds one cache for the life of the process and reloads the plan on file
 changes; the cache survives the reload, which is what makes the rebuild cheap.
-`pack` builds every document once, minifies CSS, JS, SVG and XML, and writes the
-tar the deploy workflow uploads.
+`pack` builds every document once, minifies JSON, SVG and XML (JS and CSS are
+minified by `esbuild`), and writes the tar the deploy workflow uploads.
+
+## Assets
+
+Top-level `.ts` and `.css` files in `assets/` are entry points bundled by
+`generator/assets` using `github.com/evanw/esbuild/pkg/api`:
+
+- `assets/script.ts` → `/_assets/script.js` (theme toggle, footnote popovers,
+  table of contents scroll tracking, foldable diff tables).
+- `assets/style.css` → `/_assets/style.css` (site tokens, typography, layout,
+  table of contents, footer, code blocks, math and admonitions).
+- `assets/charts.ts` → `/_assets/charts.js` and `assets/charts.css` →
+  `/_assets/charts.css` (interactive charts, loaded only on documents that call
+  `#chart`).
+
+Modules under `assets/` use relative imports with explicit extensions (`./...`).
+`esbuild` strips types, bundles IIFE output, inlines relative `.svg` `url(...)`
+icons as data URIs, and embeds inline source maps when unminified (`serve`). Run
+`deno check` and `deno test` (also run in CI) to type-check and test TypeScript.
+Non-relative CSS `url(...)` tokens (`data:` URIs and `/_assets/...` paths) are
+left external.
 
 ## Documents
 

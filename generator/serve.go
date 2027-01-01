@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io/fs"
 	"log/slog"
@@ -33,6 +34,7 @@ var serveCmd = &cobra.Command{
 			return fmt.Errorf("determining workdir: %v", err)
 		}
 		var opts plan.Options
+		opts.Unminified = true
 		opts.Drafts, err = cmd.Flags().GetBool("drafts")
 		if err != nil {
 			return err
@@ -77,7 +79,7 @@ var serveCmd = &cobra.Command{
 		// the generator and restarts serve with it.
 		code := filepath.Join(dir, "generator")
 		for _, subdir := range append(slices.Clone(source.Dirs), "generator") {
-			if err := watchDir(watcher, filepath.Join(dir, subdir)); err != nil {
+			if err := watchDir(watcher, filepath.Join(dir, subdir)); err != nil && !errors.Is(err, fs.ErrNotExist) {
 				return fmt.Errorf("starting watch: %v", err)
 			}
 		}
@@ -206,6 +208,14 @@ func reload(ctx context.Context, c *build.Cache, dir string, opts plan.Options) 
 		if _, err := d.Meta.Get(ctx, c); err != nil {
 			failures = append(failures, err.Error())
 		}
+		// Bundled assets carry no metadata, so Meta.Get never runs esbuild;
+		// force Page.Get here so TS/CSS bundling errors surface on reload
+		// instead of silently returning 500 when the browser fetches /_assets/.
+		if strings.HasPrefix(d.Source, "assets/") {
+			if _, err := d.Page.Get(ctx, c); err != nil {
+				failures = append(failures, err.Error())
+			}
+		}
 	}
 	ds, err := diags.Get(ctx, c)
 	if err != nil {
@@ -266,6 +276,9 @@ func buildGenerator(ctx context.Context, dir string) (string, error) {
 
 func watchDir(watcher *fsnotify.Watcher, dir string) error {
 	walkfn := func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
 		if d.IsDir() {
 			// Skip hidden directories
 			if strings.HasPrefix(d.Name(), ".") {
@@ -275,7 +288,7 @@ func watchDir(watcher *fsnotify.Watcher, dir string) error {
 				return err
 			}
 		}
-		return err
+		return nil
 	}
 	if err := filepath.WalkDir(dir, walkfn); err != nil {
 		return err

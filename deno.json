@@ -1,0 +1,25 @@
+{
+    "compilerOptions": {
+        "strict": true,
+        "noUncheckedIndexedAccess": true,
+        "lib": ["es2023", "dom", "dom.iterable", "deno.ns"]
+    },
+    "tasks": {
+        "check": "deno fmt --check && deno lint && deno check assets/ && deno test --permit-no-files"
+    },
+    "lint": {
+        "include": ["assets/"],
+        "rules": {
+            "exclude": ["no-window", "no-window-prefix"]
+        }
+    },
+    "fmt": {
+        "include": ["assets/"],
+        "indentWidth": 4,
+        "semiColons": false,
+        "lineWidth": 100
+    },
+    "test": {
+        "include": ["assets/"]
+    }
+}

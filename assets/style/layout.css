@@ -1,0 +1,208 @@
+/* The text column between two gutters. A child sits in the column unless it
+   asks for the full width. */
+main {
+    flex: 1;
+    padding-bottom: 2.875rem;
+
+    display: grid;
+    align-content: start;
+    grid-template-columns:
+        [full-start] minmax(var(--column-gutter), 1fr)
+        [content-start] minmax(0, calc(var(--column-width) - 2 * var(--column-gutter)))
+        [content-end] minmax(var(--column-gutter), 1fr)
+        [full-end];
+
+    > * {
+        grid-column: content;
+    }
+
+    /* An article spans the grid and lays its children out on main's columns. */
+    > article {
+        grid-column: full;
+        display: grid;
+        grid-template-columns: subgrid;
+        align-content: start;
+
+        > * {
+            grid-column: content;
+        }
+    }
+
+    h1 {
+        font-size: clamp(1.85rem, 3.6vw, 2.35rem);
+        letter-spacing: -0.022em;
+        line-height: 1.18;
+        text-wrap: balance;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+        margin-top: 2.75rem;
+        margin-bottom: 0.9rem;
+        letter-spacing: -0.018em;
+        text-wrap: balance;
+    }
+
+    h3 {
+        font-size: 1.2rem;
+        margin-top: 2.1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    h4,
+    h5,
+    h6 {
+        font-size: 1.05rem;
+        margin-top: 1.75rem;
+        margin-bottom: 0.6rem;
+    }
+
+    /* Hide heading anchor icons until hover/focus so they don't look like smudges */
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        .anchor-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.5rem;
+            min-height: 1.5rem;
+            margin-left: 0.2em;
+            vertical-align: middle;
+
+            opacity: 0;
+            transition: opacity 0.15s ease;
+
+            &::before {
+                content: "";
+                display: block;
+                width: 0.8em;
+                height: 0.8em;
+                background: var(--color-text-soft-extra);
+                --icon: var(--icon-link);
+            }
+        }
+    }
+
+    h2:hover,
+    h3:hover,
+    h4:hover,
+    h5:hover,
+    h6:hover,
+    h2:focus-within,
+    h3:focus-within,
+    h4:focus-within,
+    h5:focus-within,
+    h6:focus-within {
+        .anchor-link {
+            opacity: 0.85;
+        }
+    }
+
+    pre {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-border) transparent;
+        background: var(--color-bg-code);
+        width: 100%;
+        padding: 0.626rem var(--block-inset);
+        border-radius: var(--border-radius);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        line-height: 1.45;
+    }
+
+    .header {
+        text-align: left;
+        /* Margins between grid items add up; the item below brings its own. */
+        margin: 1.25rem 0 0.5rem;
+
+        h1 {
+            margin: 0;
+        }
+
+        .dates {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.45rem;
+            margin-top: 0.6rem;
+            color: var(--color-text-soft);
+            font-size: 0.9rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        p {
+            margin: 0.45rem 0 0;
+        }
+
+        .subtitle {
+            display: block;
+            margin-top: 0.35rem;
+            color: var(--color-text-soft);
+        }
+    }
+
+    .page-header p {
+        color: var(--color-text-soft);
+    }
+
+    .content {
+        /* Room to scroll the last heading to the top of the reading area, so
+           that a link to it lands where a link to any other heading lands. */
+        padding-bottom: var(--tail, 0);
+
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        :not(pre, td.code) > code {
+            font-size: 0.875em;
+            background: var(--color-bg-code);
+            padding: 0.12em 0.36em;
+            border-radius: 0.28rem;
+        }
+
+        a:not(.anchor-link) {
+            text-decoration: underline;
+            text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+            text-underline-offset: 0.18em;
+            text-decoration-thickness: 1px;
+            transition: text-decoration-color 0.15s ease;
+
+            &:hover,
+            &:focus-visible {
+                text-decoration-color: currentColor;
+            }
+        }
+
+        /* A link off the site ends in an icon on the baseline, drawn in the
+           link's color. */
+        a[href]:not(:where([href^="#"], [href^="javascript:" i], [href^="/"]:not([href^="//"]), [href*="//flo.znkr.io"], [href*="//znkr.io"], [href*="//github.com/znkr/"]))::after {
+            content: "";
+            display: inline-block;
+            width: 0.8em;
+            height: 0.8em;
+            margin-left: 0.2em;
+
+            background: currentColor;
+            --icon: var(--icon-ext-link);
+        }
+
+        sup {
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            top: -0.5em;
+            font-size: 0.75em;
+        }
+    }
+}
+
+:where(main .content) :where(p, ul, ol) {
+    font-size: 1.0625rem;
+}
