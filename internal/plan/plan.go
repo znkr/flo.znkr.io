@@ -46,7 +46,8 @@ const robotsTxt = "User-agent: *\n" +
 type Options struct {
 	// Drafts reports whether the index and the feed list the drafts.
 	Drafts bool
-	// Unminified reports whether bundled JS and CSS assets are left unminified.
+	// Unminified reports whether bundled JS and CSS assets and generated cards
+	// skip minification and compression.
 	Unminified bool
 }
 
@@ -191,7 +192,7 @@ func (o Options) Plan(tree *source.Tree) (*site.Site, build.Artifact[[]markst.Di
 		body := build.Derive[[]byte]("body", renderers.RenderBody, templates, mdoc, bodyFrags, p, docRoot, markst.Popovers)
 		toc := build.Derive[[]byte]("toc", markst.RenderTOC, mdoc, bodyFrags, p)
 		page := build.Derive[[]byte]("page", renderers.RenderPage, templates, meta, pageAssets, body, toc)
-		cardImg := build.Derive[[]byte]("card", card.Render, meta)
+		cardImg := build.Derive[[]byte]("card", card.Render, meta, !o.Unminified)
 
 		docs = append(docs, site.Doc{
 			Path:        p,
@@ -259,7 +260,7 @@ func (o Options) Plan(tree *source.Tree) (*site.Site, build.Artifact[[]markst.Di
 			Page:        robots,
 			FeedContent: robots,
 		},
-		cardDoc("/", build.Derive[[]byte]("card", card.Render, indexMeta)),
+		cardDoc("/", build.Derive[[]byte]("card", card.Render, indexMeta, !o.Unminified)),
 	)
 
 	// Every warning the site produces, in one artifact, so that they can be
