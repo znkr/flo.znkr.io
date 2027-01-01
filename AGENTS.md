@@ -6,22 +6,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The source and the static site generator for flo.znkr.io. Articles are written
 in markst (a Typst-like markup language, `znkr.io/markst`), rendered to HTML by
-the Go program in `generator`, and deployed to GitHub Pages as a tar archive.
+the Go program at the repository root, and deployed to GitHub Pages as a tar
+archive.
 
 ## Commands
 
 ```
-go run ./generator serve          # serve at localhost:8080, rebuilding on file changes
-go run ./generator pack out.tar   # pack the whole site into a tar archive
+go run . serve                    # serve at localhost:8080, rebuilding on file changes
+go run . pack out.tar             # pack the whole site into a tar archive
 go test ./...                     # all Go tests
-go test ./generator -run TestGenerator          # golden end-to-end test
-go test ./generator -update                     # rewrite testdata/golden after an intentional change
-go test ./generator -bench . -run '^$'          # cache benchmarks
+go test ./internal -run TestGenerator # golden end-to-end test
+go test ./internal -update            # rewrite internal/testdata/golden after an intentional change
+go test ./internal -bench . -run '^$' # cache benchmarks
 go vet ./...
 deno task check                   # format check, lint, type-check, and test assets
 ```
 
-`gofmt -l .` fails on `generator/markst/markst.go`: it holds a method with type
+`gofmt -l .` fails on `internal/markst/markst.go`: it holds a method with type
 parameters, which Go 1.27 builds and vets but gofmt cannot parse. Do not
 reformat around it, and do not trust a gofmt exit code as a lint result.
 
@@ -32,7 +33,7 @@ reformat around it, and do not trust a gofmt exit code as a lint result.
   as icons that are served as-is.
 - `assets/` — TypeScript and CSS entry points and their imported modules. Each
   top-level `.ts` (excluding `*_test.ts`) and `.css` file is bundled in-process
-  by `esbuild` (`generator/assets`) and served at `/_assets/<name>.js` and
+  by `esbuild` (`internal/assets`) and served at `/_assets/<name>.js` and
   `/_assets/<name>.css` with a content-hash `?v=` query parameter. Type-checking
   and unit tests use Deno (`deno.json`), provided via `../flake.nix`.
 - `lib/` — markst libraries every document gets without an import: `article`,
@@ -40,14 +41,16 @@ reformat around it, and do not trust a gofmt exit code as a lint result.
 - `templates/` — `html/template` files. `article.html` and `page.html` are the
   two page templates, named by a document's `type` metadata; `fragments/` holds
   the partials, including the ones the snippet and diff includes are drawn with.
-- `generator/` — the generator. `markst` compiles and renders documents and
-  knows nothing of the site or its templates; `renderers` holds every step that
-  executes a template: the page around a body, the includes, the index.
+- `cli/` — subcommand packages (`serve`, `pack`) wired into `main.go` via
+  `internal/command`.
+- `internal/` — the generator packages. `markst` compiles and renders documents
+  and knows nothing of the site or its templates; `renderers` holds every step
+  that executes a template: the page around a body, the includes, the index.
 
 ## Architecture
 
 The generator is a build graph, not a render loop. Read
-`generator/build/build.go`'s package comment first; the rest follows from it.
+`internal/build/build.go`'s package comment first; the rest follows from it.
 
 `build.Derive` declares a value: the rule that computes it and the artifacts it
 is computed from. Declaring computes nothing. A key is derived from the rule and
@@ -64,7 +67,7 @@ The pipeline:
    reads through the tree, so any input a step can reach is one that has been
    hashed. An `.ignore` file excludes its globs from becoming documents; the
    files are still read, because they are snippet and diff sources.
-2. `plan.Plan` (in `generator/plan`) declares the whole site as artifacts and
+2. `plan.Plan` (in `internal/plan`) declares the whole site as artifacts and
    returns a `*site.Site` plus one artifact holding every diagnostic. This is
    where a change to what the site is made of goes: paths, metadata, which
    documents exist, what the index and the feed are built from. `plan.Options`
@@ -91,7 +94,7 @@ minified by `esbuild`), and writes the tar the deploy workflow uploads.
 ## Assets
 
 Top-level `.ts` and `.css` files in `assets/` are entry points bundled by
-`generator/assets` using `github.com/evanw/esbuild/pkg/api`:
+`internal/assets` using `github.com/evanw/esbuild/pkg/api`:
 
 - `assets/script.ts` → `/_assets/script.js` (theme toggle, footnote popovers,
   table of contents scroll tracking, foldable diff tables).
@@ -120,7 +123,7 @@ summary:)`, from `lib/lib.mst`; it emits the `<doc-meta>` metadata the generator
 reads. A page uses `#show: page.with(...)` instead. Metadata `type` selects the
 template and must be one of `site.DocTypes`.
 
-`#include-snippet` and `#include-diff` (`generator/markst/builtins`) read their file and resolve
+`#include-snippet` and `#include-diff` (`internal/markst/builtins`) read their file and resolve
 the lexer and line range at compile time, so a missing file or a bad range is a
 compile error pointing at the argument. The highlighting itself is deferred to
 an artifact per fragment, and the markup around it is the fragment templates',
@@ -132,8 +135,8 @@ Files whose extension `mime.TypeByExtension` does not know (`.go`, `.diff`,
 
 ## Tests
 
-`TestGenerator` loads the fixture site in `generator/testdata/root`, packs it,
-and compares against `generator/testdata/golden`. The fixture brings its own
+`TestGenerator` loads the fixture site in `internal/testdata/root`, packs it,
+and compares against `internal/testdata/golden`. The fixture brings its own
 templates and library so the golden files stay small. Regenerate with `-update`
 and read the diff before committing.
 

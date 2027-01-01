@@ -78,7 +78,7 @@ jobs:
       with:
         go-version-file: 'go.mod'
     - name: Build Site
-      run: go run ./generator pack ${{ runner.temp }}/znkr.tar
+      run: go run . pack ${{ runner.temp }}/znkr.tar
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
