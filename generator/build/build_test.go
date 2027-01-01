@@ -186,13 +186,11 @@ func TestGetIsSafeUnderConcurrentCallers(t *testing.T) {
 	a := Derive[string]("upper", rule, "hello")
 	var wg sync.WaitGroup
 	for range 32 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			if _, err := a.Get(t.Context(), c); err != nil {
 				t.Errorf("Get() = %v", err)
 			}
-		}()
+		})
 	}
 	wg.Wait()
 
@@ -907,13 +905,11 @@ func TestConcurrentBuildAndServe(t *testing.T) {
 	list := Collect[string]("uppers", plan("upper", upper, elems))
 
 	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		if _, err := list.Get(t.Context(), c); err != nil {
 			t.Errorf("Get() = %v", err)
 		}
-	}()
+	})
 
 	for i := range 200 {
 		get(t, c, Derive[string]("upper", upper, strconv.Itoa(i)))
